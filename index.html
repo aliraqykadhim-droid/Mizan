@@ -94,7 +94,7 @@ details.shr{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}det
 <p class="note">في التطبيق نصوص رجال النجاشي ورجال الطوسي وكتاب الضعفاء لابن الغضائري، ومعها في نسخة تجريبية: فهرست الطوسي ورجال الكشي ورجال البرقي (تقسيمها آلي ويحتاج إلى مراجعة). والكافي كاملًا (طبعة الغفاري) بأسانيده مقطّعة ورواتها مربوطين بتراجمهم في الأصول ومعجم الخوئي؛ وحيث خالف التقطيعُ الشبيريَّ في «توضيح الأسناد المشكلة» حُفظت القراءتان واختيار الشبيري هو المختار، ولك تغييره. التعيين الآلي معلَّم ويحتاج إلى مراجعة.</p>
 
 <section data-v="maktaba">
-<div class="flt" id="books"><button class="chip on" data-b="kafi">الكافي</button><button class="chip" data-b="faqih">من لا يحضره الفقيه</button><button class="chip" data-b="tah">التهذيب</button><button class="chip" data-b="ist">الاستبصار</button><button class="chip" data-b="nj">رجال النجاشي</button><button class="chip" data-b="tu">رجال الطوسي</button><button class="chip" data-b="gh">ابن الغضائري</button><button class="chip" data-b="fh">فهرست الطوسي</button><button class="chip" data-b="ks">رجال الكشي</button><button class="chip" data-b="bq">رجال البرقي</button><button class="chip" data-b="kh">معجم رجال الحديث</button><button class="chip" data-b="kt">تفصيل طبقات الرواة</button><button class="chip" data-b="alf">الألف رجل</button></div>
+<div class="flt" id="books"><button class="chip on" data-b="kafi">الكافي</button><button class="chip" data-b="faqih">من لا يحضره الفقيه</button><button class="chip" data-b="tah">التهذيب</button><button class="chip" data-b="ist">الاستبصار</button><button class="chip" data-b="nj">رجال النجاشي</button><button class="chip" data-b="tu">رجال الطوسي</button><button class="chip" data-b="gh">ابن الغضائري</button><button class="chip" data-b="fh">فهرست الطوسي</button><button class="chip" data-b="ks">رجال الكشي</button><button class="chip" data-b="bq">رجال البرقي</button><button class="chip" data-b="kh">معجم رجال الحديث</button><button class="chip" data-b="alf">الألف رجل</button></div>
 <div id="bk-kafi"><p class="lab">جارٍ فتح الكافي…</p></div>
 <div hidden><div>
 <div class="crumb">الكافي ← الجزء الرابع ← كتاب الحج</div>
@@ -970,7 +970,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='32303f05a4';
+var APPV='9c287d0384';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
@@ -1057,16 +1057,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </style>
 <script id="bkgrp">
 /* ===== مجموعات المكتبة: روايات، رجال، دراية (طلب المستخدم 2026-12-12) =====
-   الكتاب الجديد يُضاف مفتاحه (data-b) إلى مجموعته هنا؛ وما لم يُذكر يظهر في «أخرى» حتى يُصنَّف. */
+   الكتاب الجديد يُضاف مفتاحه (data-b) إلى مجموعته هنا؛ وما لم يُذكر يظهر في «أخرى» حتى يُصنَّف.
+   المجموعة التي لا كتاب فيها لا تظهر (الدراية الآن). وأقسام التطبيق كالاصطلاحات ليست كتبًا فلا توضع هنا. */
 (function(){const bx=document.getElementById('books');if(!bx||bx.dataset.grp)return;bx.dataset.grp='1';
  const G=[['روايات',['kafi','faqih','tah','ist']],
-  ['رجال',['nj','tu','fh','ks','bq','gh','kh','kt','alf']],
-  ['دراية',[],'<a class="chip" href="#awsaf">الاصطلاحات ومباني الأعلام</a>']];
+  ['رجال',['nj','tu','fh','ks','bq','gh','kh','alf']],
+  ['دراية',[]]];
  const all=[...bx.querySelectorAll('[data-b]')],used=new Set(),rows=[];
  const row=(t,els,extra)=>{const r=document.createElement('div');r.className='bkr';
   r.innerHTML='<span class="bkl">'+t+'</span><div class="flt"></div>';const f=r.lastChild;
   els.forEach(e=>f.appendChild(e));if(extra)f.insertAdjacentHTML('beforeend',extra);return r};
- G.forEach(([t,ks,extra])=>{const els=ks.map(k=>all.find(e=>e.dataset.b===k)).filter(Boolean);els.forEach(e=>used.add(e));rows.push(row(t,els,extra))});
+ G.forEach(([t,ks,extra])=>{const els=ks.map(k=>all.find(e=>e.dataset.b===k)).filter(Boolean);els.forEach(e=>used.add(e));if(els.length)rows.push(row(t,els,extra))});
  const rest=all.filter(e=>!used.has(e));if(rest.length)rows.push(row('أخرى',rest));
  bx.classList.remove('flt');bx.classList.add('bkg');bx.replaceChildren(...rows);
 })();
