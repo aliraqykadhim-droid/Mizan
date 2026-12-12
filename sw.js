@@ -1,5 +1,5 @@
 /* عامل الخدمة: يحفظ التطبيق كله في الجهاز ليعمل دون إنترنت، ويجلب الأحدث عند صدوره */
-var VERSION='a1451e42bc';
+var VERSION='dbb0771443';
 var CACHE='mizan-'+VERSION;
 var ASSETS=["./", "fonts.css", "manifest.webmanifest", "icon192.png", "icon512.png", "icon180.png", "fonts/Amiri-400-arabic.woff2", "fonts/Amiri-400-latin.woff2", "fonts/Amiri-700-arabic.woff2", "fonts/Amiri-700-latin.woff2", "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2"];
 self.addEventListener('install',function(e){
