@@ -167,6 +167,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 </section>
 
 <style>
+.bsbox{margin:8px 0 10px}.bsbox .bsres{margin-top:6px}.bsopt{margin-top:6px;font-size:14px}.bsopt summary{cursor:pointer;color:var(--pri);min-height:36px;display:flex;align-items:center;gap:6px}.bsog{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:8px;background:var(--soft);border-radius:12px;align-items:end}.bso{display:grid;gap:2px}.bso span{color:var(--mut);font-size:13px}.bso select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;padding:4px 8px;font:inherit}
 .srch{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--soft);font-size:16px}
 mark{background:light-dark(#ffe3a8,#5a4300);color:inherit;border-radius:3px}
 </style>
@@ -978,6 +979,86 @@ awChanged=(f=>function(){f();if(FQ.D&&FV.ji!=null&&!$('bk-faqih').hidden){const 
 window.FQ=FQ;window.fqGo=fqGo;window.fqCv=fqCv;window.fqVerdict=verdict;
 /* /FAQIH */
 
+/* BKSEARCH: البحث داخل الكتاب المفتوح (طلب المستخدم 2026-12-12) */
+{const BS={q:{},ix:{},t:0,n:{},o:{m:'n',w:'a',b:'s',s:'all',d:0,v:''}};try{Object.assign(BS.o,JSON.parse(localStorage.getItem('bs_opt_v1')||'{}'))}catch(e){}
+ const bsHosts={'bk-kafi':()=>'h:'+KW,'bk-faqih':()=>'fq','bk-nj':()=>'r:'+CB};
+ const bsName=k=>k==='fq'?'الفقيه':k==='h:th'?'التهذيب':k==='h:is'?'الاستبصار':k==='h:'?'الكافي':BK[k.slice(2)].t;
+ const bsPh=k=>'ابحث في '+bsName(k)+(k[0]==='r'?': الأسماء ثم نصوص التراجم':': الأبواب والأحاديث')+'، كلمة أو أكثر';
+ const DIA=/[ً-ْٰـ]/,NC=c=>DIA.test(c)?'':c.replace(/[أإآ]/,'ا').replace('ى','ي').replace('ة','ه');
+ const WSPL=/[^ء-ي٠-٩ً-ْٰ\w]+/;
+ const CLT=['','و','ف','ب','ل','ك','ال','وال','فال','بال','كال','لل','ول','وب','فب','فل','ولل','فلل','وك'];
+ const sel=(n,lab,opts)=>'<label class="bso"><span>'+lab+'</span><select data-bso="'+n+'">'+opts.map(([v,l])=>'<option value="'+v+'"'+(String(BS.o[n])===String(v)?' selected':'')+'>'+l+'</option>').join('')+'</select></label>';
+ function bsOpts(k){const O=BS.o,h=k[0]!=='r';let vol=[['','كل الأجزاء']];
+  if(h){const D=k==='fq'?FQ.D:KF.D,w=k.slice(2),V=new Set();D.B.forEach((b,bi)=>{if(k==='fq'||(b.w||'')===w)V.add(b.v)});vol=vol.concat([...V].map(v=>[String(v),'الجزء '+v]));const cv=k==='fq'?FV:KV;if(cv&&cv.bi!=null&&D.B[cv.bi])vol.push(['b'+cv.bi,'الكتاب المفتوح: '+D.B[cv.bi].t])}
+  const on=O.m!=='n'||O.w!=='a'||O.b!=='s'||O.s!=='all'||+O.d||O.v;
+  return'<details class="bsopt"'+(on?' open':'')+'><summary>خيارات البحث'+(on?' <span class="lab">(مفعّلة)</span>':'')+'</summary><div class="bsog">'+
+   sel('w','الكلمات',[['a','كلها، بأي ترتيب ومسافة'],['p','عبارة متصلة كما كُتبت'],['o','أيٌّ منها']])+
+   sel('d','التقارب',[['0','بلا قيد'],['3','في حدود 3 كلمات'],['5','في حدود 5 كلمات'],['10','في حدود 10 كلمات'],['20','في حدود 20 كلمة']])+
+   sel('b','حدود الكلمة',[['s','جزء من كلمة'],['w','كلمة كاملة'],['f','أول الكلمة (مع و ف ب ل ك ال)']])+
+   sel('m','المطابقة',[['n','بلا حركات، والهمزات والياء والتاء سواء'],['x','كما كُتبت بالحركات والهمزات']])+
+   (h?sel('s','النطاق',[['all','النص كله'],['mtn','المتن (بعد السند، تقريبي)'],['rj','أسماء رجال السند'],['bab','عناوين الأبواب وحدها']]):sel('s','النطاق',[['all','الأسماء والنصوص'],['nm','الأسماء وحدها'],['tx','نصوص التراجم وحدها']]))+
+   (h?sel('v','الموضع',vol):'')+
+   '<button class="btn g" type="button" data-bsx="1">الافتراضي</button></div></details>'}
+ const bsBox=k=>'<div class="bsbox" data-bsk="'+k+'"><input class="srch" type="search" data-bs="'+k+'" placeholder="'+esc(bsPh(k))+'" value="'+esc(BS.q[k]||'')+'" aria-label="بحث في الكتاب" autocomplete="off"><div class="bsoh">'+bsOpts(k)+'</div><div class="bsres"></div></div>';
+ function bsIx(k){if(BS.ix[k])return BS.ix[k];const I=[];
+  const hd=(D,filt)=>D.B.forEach((bk,bi)=>{if(!filt(bk))return;bk.b.forEach((b,ji)=>{I.push({t:'b',bi,ji,raw:b[0]||'',v:bk.v});b[1].forEach((h,hi)=>I.push({t:'h',bi,ji,hi,raw:h.t||'',h,v:bk.v}))})});
+  if(k[0]==='h'){const w=k.slice(2);hd(KF.D,bk=>(bk.w||'')===w)}else if(k==='fq')hd(FQ.D,()=>1);
+  else BK[k.slice(2)].L.forEach(x=>{I.push({t:'n',x,raw:x[1]||''});I.push({t:'x',x,raw:x[4]||''})});
+  return BS.ix[k]=I}
+ const nrm=e=>e.n!=null?e.n:(e.n=norm(e.raw));
+ function mtnStart(e){if(e.ms!=null)return e.ms;const t=nrm(e),c=e.h&&e.h.c&&e.h.c[0];let p=0;if(c)c.forEach(nd=>{if(!nd||!nd[0])return;const nn=norm(String(nd[0]));const i=t.indexOf(nn,p);if(i>=0&&i-p<120)p=i+nn.length});return e.ms=p}
+ const rjText=e=>e.rj!=null?e.rj:(e.rj=(e.h&&e.h.c?[].concat(...e.h.c).filter(nd=>nd&&nd[0]).map(nd=>String(nd[0])).join(' ، '):''));
+ function mapN(raw){let t='',m=[];for(let i=0;i<raw.length;i++){const c=NC(raw[i]);if(c){t+=c;m.push(i)}}return{t,m}}
+ function target(e,O){const x=O.m==='x';if(O.s==='rj')return x?rjText(e):norm(rjText(e));
+  if(O.s==='mtn'&&e.t==='h'){const s=mtnStart(e);if(!x)return nrm(e).slice(s);const M=mapN(e.raw);return e.raw.slice(s<M.m.length?M.m[s]:0)}
+  return x?e.raw:nrm(e)}
+ function wmatch(w,t,b){if(b==='s')return w.includes(t);if(b==='w')return w===t;return CLT.some(p=>w.startsWith(p+t))}
+ function score(str,toks,O){if(O.w==='p'){if(O.b==='s')return str.includes(toks[0])?0:-1;const W=str.split(WSPL).filter(Boolean),P=toks[0].split(' ');
+   for(let i=0;i+P.length<=W.length;i++){let ok=1;for(let j=0;j<P.length&&ok;j++)ok=O.b==='w'||j?W[i+j]===P[j]:wmatch(W[i+j],P[j],O.b);if(ok)return 0}return-1}
+  if(O.w==='o'){let c=0;toks.forEach(t=>{if(str.includes(t))c++});if(!c)return-1;if(O.b!=='s'){const W=str.split(WSPL);c=toks.filter(t=>W.some(w=>wmatch(w,t,O.b))).length;if(!c)return-1}return(toks.length-c)*1e6}
+  for(const t of toks)if(!str.includes(t))return-1;
+  if(toks.length===1&&O.b==='s')return 0;
+  const W=str.split(WSPL).filter(Boolean),pos=toks.map(()=>[]);W.forEach((w,i)=>toks.forEach((t,j)=>{if(wmatch(w,t,O.b))pos[j].push(i)}));
+  if(pos.some(p=>!p.length))return-1;if(toks.length===1)return 0;
+  const ev=[];pos.forEach((p,j)=>p.forEach(i=>ev.push([i,j])));ev.sort((a,b)=>a[0]-b[0]);const cnt=toks.map(()=>0);let have=0,l=0,best=1e9;
+  for(let r=0;r<ev.length;r++){if(cnt[ev[r][1]]++===0)have++;while(have===toks.length){best=Math.min(best,ev[r][0]-ev[l][0]+1);if(--cnt[ev[l][1]]===0)have--;l++}}
+  if(+O.d&&best>+O.d)return-1;return best}
+ function snip(raw,toks,O){const M=O.m==='x'?{t:raw,m:[...raw].map((_,i)=>i)}:mapN(raw),T=M.t;const iv=[];
+  (O.w==='p'?toks:toks).forEach(t=>{let i=-1;while((i=T.indexOf(t,i+1))>=0&&iv.length<60)iv.push([i,i+t.length])});
+  if(!iv.length)return esc(raw.slice(0,160));iv.sort((a,b)=>a[0]-b[0]);const c=M.m[iv[0][0]],s=Math.max(0,c-70),e=Math.min(raw.length,c+190);
+  let o='',p=s;iv.forEach(([a,b])=>{const ra=M.m[a],rb=M.m[b-1]+1;if(ra<p||rb>e)return;o+=esc(raw.slice(p,ra))+'<mark>'+esc(raw.slice(ra,rb))+'</mark>';p=rb});
+  return(s?'…':'')+o+esc(raw.slice(p,e))+(e<raw.length?'…':'')}
+ function bsRun(inp,more){const k=inp.dataset.bs,raw=inp.value,O=BS.o,res=inp.closest('.bsbox').querySelector('.bsres');BS.q[k]=raw;
+  const host=inp.closest('section>div');const lst=host&&host.querySelector('#njbabs');
+  const q=O.m==='x'?raw.trim().replace(/\s+/g,' '):norm(raw);const min=k[0]==='r'?2:3;
+  if(q.replace(/ /g,'').length<min){res.innerHTML=q.length?'<p class="lab">اكتب '+min+' أحرف فأكثر.</p>':'';if(lst)lst.hidden=false;return}
+  if(lst)lst.hidden=true;const toks=O.w==='p'?[q]:[...new Set(q.split(' ').filter(Boolean))];
+  const I=bsIx(k),N=BS.n[k]=more?(BS.n[k]||50)+100:50,h=k[0]!=='r';
+  const keep=e=>{if(!h)return O.s==='all'||(O.s==='nm'?e.t==='n':e.t==='x');if(O.s==='bab'?e.t!=='b':(e.t==='b'&&O.s!=='all'))return 0;
+   if(O.v){if(O.v[0]==='b'){if(e.bi!==+O.v.slice(1))return 0}else if(String(e.v)!==O.v)return 0}return 1};
+  const t0=performance.now(),hits=[];I.forEach((e,i)=>{if(!keep(e))return;const sc=score(target(e,O),toks,O);if(sc>=0)hits.push([sc,i,e])});
+  hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const ms=Math.round(performance.now()-t0);let o='';
+  if(!h){const seen=new Set(),A=[],T=[];hits.forEach(([_,__,e])=>{if(seen.has(e.x))return;seen.add(e.x);(e.t==='n'?A:T).push(e)});
+   o='<p class="lab">في الأسماء: '+A.length+' · في نصوص التراجم: '+T.length+'</p>'+A.slice(0,80).map(e=>entBtn(e.x)).join('')+(A.length>80?'<p class="lab">… '+(A.length-80)+' اسمًا آخر، ضيّق البحث.</p>':'')+
+    (T.length?'<h3>في نصوص التراجم ('+T.length+')</h3>'+T.slice(0,N).map(e=>'<div class="card">'+entBtn(e.x)+'<div class="nass" style="font-size:17px">'+snip(e.raw,toks,O)+'</div></div>').join(''):'')+(T.length>N?'<p><button class="btn g" data-bsm="1">عرض المزيد ('+(T.length-N)+')</button></p>':'')}
+  else{const D=k==='fq'?FQ.D:KF.D,ref=k==='fq'?fqRef:kRef,at=k==='fq'?'data-fg':'data-kg';const B=hits.filter(a=>a[2].t==='b'),Hh=hits.filter(a=>a[2].t==='h');
+   o='<p class="lab">في عناوين الأبواب: '+B.length+' · في الأحاديث: '+Hh.length+(toks.length>1&&O.w==='a'?' · الأقرب تقاربًا أولًا':'')+'</p>'+
+    B.slice(0,15).map(([_,__,e])=>{const bk=D.B[e.bi],b=bk.b[e.ji],h0=b[1][0];return'<button class="ent" '+at+'="'+e.bi+'_'+e.ji+'_0">'+snip(e.raw,toks,O)+'<small>'+esc(h0?ref(bk,h0).replace(/، ح[^،]*$/,''):'الجزء '+bk.v)+'</small></button>'}).join('')+(B.length>15?'<p class="lab">… '+(B.length-15)+' بابًا آخر.</p>':'')+
+    Hh.slice(0,N).map(([_,__,e])=>{const bk=D.B[e.bi],hh=e.h;return'<div class="card"><button class="ent" style="border:0;padding:0" '+at+'="'+e.bi+'_'+e.ji+'_'+e.hi+'">'+esc(ref(bk,hh))+'<small>'+esc(bk.b[e.ji][0]||'')+'</small></button><div class="nass" style="font-size:18px">'+snip(O.s==='rj'?rjText(e):e.raw,toks,O)+'</div></div>'}).join('')+(Hh.length>N?'<p><button class="btn g" data-bsm="1">عرض المزيد ('+(Hh.length-N)+')</button></p>':'')}
+  res.innerHTML=o;res.dataset.ms=ms}
+ const bsSave=()=>{try{localStorage.setItem('bs_opt_v1',JSON.stringify(BS.o))}catch(e){}};
+ document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.bs)return;clearTimeout(BS.t);BS.t=setTimeout(()=>{if(t.isConnected)bsRun(t)},220)});
+ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-bso]');if(!s)return;BS.o[s.dataset.bso]=s.value;bsSave();const bx=s.closest('.bsbox');const inp=bx.querySelector('[data-bs]');const sm=bx.querySelector('.bsopt summary');if(sm)sm.innerHTML='خيارات البحث <span class="lab">(مفعّلة)</span>';bsRun(inp)});
+ document.addEventListener('click',e=>{const m=e.target.closest('[data-bsm]');if(m){e.stopPropagation();const inp=m.closest('.bsbox').querySelector('[data-bs]');m.remove();bsRun(inp,1);return}
+  const x=e.target.closest('[data-bsx]');if(x){e.stopPropagation();BS.o={m:'n',w:'a',b:'s',s:'all',d:0,v:''};bsSave();const bx=x.closest('.bsbox');bx.querySelector('.bsoh').innerHTML=bsOpts(bx.dataset.bsk);bsRun(bx.querySelector('[data-bs]'))}},true);
+ function bsPlace(id){const host=$(id);if(!host||host.hidden||host.querySelector(':scope>.bsbox'))return;let k;try{k=bsHosts[id]()}catch(e){return}
+  if(k==='fq'){if(!FQ.D)return;const o=$('fqq');if(o){const r=$('fqres');if(r)r.remove();o.insertAdjacentHTML('afterend',bsBox(k));o.remove()}}else if(k[0]==='h'){if(!KF.D)return}else if(!BK[k.slice(2)])return;
+  if(k[0]==='r'){const old=host.querySelector('#njq');if(old){const r=host.querySelector('#njres');if(r)r.remove();old.insertAdjacentHTML('afterend',bsBox(k));old.remove()}}
+  if(!host.querySelector(':scope>.bsbox')){const a=host.querySelector(':scope>.crumb')||host.querySelector(':scope>p.lab')||host.querySelector(':scope>h2');if(!a)return;a.insertAdjacentHTML('afterend',bsBox(k))}
+  const inp=host.querySelector(':scope>.bsbox [data-bs]');if(inp&&inp.value&&!host.querySelector(':scope>.back'))bsRun(inp)}
+ Object.keys(bsHosts).forEach(id=>{const h=$(id);if(h)new MutationObserver(()=>bsPlace(id)).observe(h,{childList:true,attributes:true,attributeFilter:['hidden']})});
+ window.BS=BS;}
+/* /BKSEARCH */
 addEventListener('hashchange',route);
 $('sin').value=H[0].isn;curH=1;analyze(H[0].isn);$('srcl').textContent=SRC+'، ح1';
 route();
@@ -986,7 +1067,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='baba4ad1b9';
+var APPV='c77e6a51b6';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
