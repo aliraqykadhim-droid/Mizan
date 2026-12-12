@@ -350,13 +350,13 @@ bukayr:{m:[null,[]],w:['ممدوح',[['الكشي','روى ترحّم الصاد
 const AWD={asl:1,kas:1,map:{IT:'sahih',NT:'muwathaq',IM:'hasan',NM:'daif',IX:'daif',X:'daif'},order:['sahih','hasan','muwathaq','qawi','daif'],dec:{}};
 const TN={sahih:'صحيح',hasan:'حسن',muwathaq:'موثّق',qawi:'قوي',daif:'ضعيف'};
 const TC={sahih:'g3',hasan:'g2',muwathaq:'g3',qawi:'g1',daif:'g0'};
-const CN={IT:'إمامي ثقة',NT:'غير إمامي ثقة',IM:'إمامي ممدوح',NM:'غير إمامي ممدوح',IX:'إمامي مهمل (لم يُمدح ولم يُذمّ)',X:'ضعيف أو مجهول'};
+const CN={IT:'إمامي ثقة',NT:'غير إمامي ثقة',IM:'إمامي ممدوح',NM:'غير إمامي ممدوح',IX:'إمامي مهمل (لم يُمدح ولم يُذمّ)',X:'ضعيف أو مجهول أو لم تثبت وثاقته'};
 let AW;
 function awLoad(){let s={};try{s=JSON.parse(localStorage.getItem('awsaf_v1')||'{}')}catch(e){}AW=JSON.parse(JSON.stringify(AWD));Object.assign(AW,s);AW.map=Object.assign({},AWD.map,s.map||{});AW.dec=Object.assign({},s.dec||{})}
 awLoad();
 const awSave=()=>{try{localStorage.setItem('awsaf_v1',JSON.stringify(AW))}catch(e){}};
 const isIm=id=>{const a=AX[id];if(!a)return false;return a.m[0]?a.m[0]==='إمامي':!!AW.asl};
-function wOf(id,up){const a=AX[id];if(!a)return'مجهول';return a.w[2]&&up?a.w[2][0]:a.w[0]}
+function wOf(id,up){const a=AX[id];if(!a)return'مجهول';if(a.w[2]&&up)return a.w[2][0];return a.w[2]&&a.w[0]==='ضعيف'?'لم تثبت وثاقته':a.w[0]}
 function clsOf(id,up){if(!AX[id])return'X';const w=wOf(id,up),im=isIm(id);
  if(w==='ثقة')return im?'IT':'NT';if(w==='ممدوح')return im?'IM':'NM';if(w==='مهمل')return im?'IX':'X';return'X'}
 const rk=t=>AW.order.indexOf(t);
@@ -386,7 +386,7 @@ function verdict(p){
  return{lab,cls,ex:[...new Set(ex)]};
 }
 function axLine(id){const a=AX[id];if(!a)return'لم يُوصف بعد';const mm=a.m[0]||('لم يُنصّ على مذهبه'+(AW.asl?'، فيُعامل إماميًا':''));
- let s=mm+' · '+a.w[0];if(a.w[2]){const d=AW.dec[id];s+=d===1?' (قبلتَ توثيقه)':d===0?' (رددتَ توثيقه)':' (وثاقته مختلف فيها، لم تقرّر)'}return s}
+ const d0=AW.dec[id];let s=mm+' · '+(!a.w[2]?a.w[0]:d0==null?a.w[0]+' أو '+a.w[2][0]:wOf(id,d0===1));if(a.w[2]){const d=AW.dec[id];s+=d===1?' (قبلتَ توثيقه)':d===0?' (رددتَ توثيقه)':' (وثاقته مختلف فيها، لم تقرّر)'}return s}
 function axTag(id){if(!AX[id])return tag(R[id].g);const c=clsOf(id,AW.dec[id]===1);const k={IT:'g3',NT:'g3',IM:'g2',NM:'g1',IX:'g1',X:'g0'}[c];
  return'<span class="tag '+k+'">'+esc((AX[id].m[0]||(AW.asl?'إمامي':'مذهبه غير معلوم'))+' · '+(AX[id].w[2]&&AW.dec[id]==null?AX[id].w[0]+' أو ثقة':wOf(id,AW.dec[id]===1)))+'</span>'}
 function srcList(L){return L.length?L.map(s=>'<div class="q">'+esc(s[1])+'<cite>'+esc(s[0])+(s[2]?' — '+esc(s[2]):'')+'</cite></div>').join(''):'<p class="lab">لا نص فيه في المصادر المجموعة هنا.</p>'}
@@ -419,7 +419,7 @@ function awRender(){
  +'<details class="card"><summary><b>لماذا يأخذ السند وصف أدنى رجاله؟</b></summary>'+qH(AWX.akhass)+'<p class="lab">ترتيب «حسن» فوق «موثق» يجعل السند المختلط منهما موثقًا، وعكسه يجعله حسنًا؛ غيّر الترتيب بالأزرار أعلاه.</p></details>'
  +'<h3>صنف الراوي ← وصف السند</h3><div class="card">'+M+'</div>'
  +'<h3>قواعد في المذهب والاصطلاح</h3><div class="card"><label class="row"><input type="checkbox" data-awk="asl"'+(AW.asl?' checked':'')+'> <b>أصالة الإمامية:</b> من لم يُذكر مذهبه يُعامل إماميًا</label>'+qH(AWX.asl)+'</div><div class="card"><label class="row"><input type="checkbox" data-awk="kas"'+(AW.kas?' checked':'')+'> <b>اصطلاح «كالصحيح»:</b> الحسن أو الموثق الذي ضعفه قبل أحد أصحاب الإجماع، ومن بعده إماميون ثقات</label>'+qH(AWX.kas)+'</div>'
- +'<h3>الرواة المختلف في وثاقتهم</h3><p class="lab">ما لم تقرّر فيه يُعرض السند بوصفين: على توثيقه، وعلى عدمه.</p>'+D
+ +'<h3>الرواة المختلف في وثاقتهم</h3><p class="lab">ما لم تقرّر فيه يُعرض السند بوصفين: على توثيقه، وعلى عدمه. ومن رددتَ توثيقه يُعدّ «لم تثبت وثاقته» لا «ضعيفًا»، لأن ردّ التوثيق لا يُثبت التضعيف؛ ويُوصف سنده بما في صف «ضعيف أو مجهول أو لم تثبت وثاقته» من الجدول.</p>'+D
  +'<h3>مثال: الحديث الأول من المادة التجريبية</h3><p>«علي بن إبراهيم عن أبيه ومحمد بن إسماعيل عن الفضل بن شاذان جميعًا عن ابن أبي عمير عن معاوية بن عمار». فيه طريقان يلتقيان عند ابن أبي عمير، فيكفي صحة أحدهما: فإن وثّقت إبراهيم بن هاشم أو محمد بن إسماعيل كان <b>صحيحًا</b>، وإلا فهو <b>حسن</b> بإبراهيم بن هاشم، و«حسن كالصحيح» على اصطلاح المجلسي لوقوع الضعف قبل ابن أبي عمير.</p>'+qH(AWX.ex1)
  +schPage()+'<p><button class="btn g" id="awr">إرجاع الجدول إلى الإعداد الافتراضي</button></p><p class="lab">لم يُدخل هنا وصف «معتبر»، لأن تعريفه يختلف بين الأعلام. إن أردته فأخبرنا بتعريفك له يُضف إلى الجدول.</p>';
 }
@@ -970,7 +970,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='947df37165';
+var APPV='32303f05a4';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
