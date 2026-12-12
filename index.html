@@ -870,7 +870,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='cbd15f6ed1';
+var APPV='05398aa454';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
@@ -947,6 +947,29 @@ function ui(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui);else ui();
 })();
 
+</script>
+<style id="bkgrp-css">
+#books.bkg{display:grid;gap:4px;margin-bottom:8px}
+#books .bkr{display:flex;align-items:baseline;gap:8px;min-width:0}
+#books .bkl{flex:none;font:700 15px/1 Amiri,serif;color:var(--acc);min-width:3.6em}
+#books .bkr .flt{flex:1;min-width:0;margin-bottom:0;padding-bottom:4px;flex-wrap:wrap;overflow:visible}
+#books a.chip{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+</style>
+<script id="bkgrp">
+/* ===== مجموعات المكتبة: روايات، رجال، دراية (طلب المستخدم 2026-12-12) =====
+   الكتاب الجديد يُضاف مفتاحه (data-b) إلى مجموعته هنا؛ وما لم يُذكر يظهر في «أخرى» حتى يُصنَّف. */
+(function(){const bx=document.getElementById('books');if(!bx||bx.dataset.grp)return;bx.dataset.grp='1';
+ const G=[['روايات',['kafi','faqih','tah','ist']],
+  ['رجال',['nj','tu','fh','ks','bq','gh','kh','kt','alf']],
+  ['دراية',[],'<a class="chip" href="#awsaf">الاصطلاحات ومباني الأعلام</a>']];
+ const all=[...bx.querySelectorAll('[data-b]')],used=new Set(),rows=[];
+ const row=(t,els,extra)=>{const r=document.createElement('div');r.className='bkr';
+  r.innerHTML='<span class="bkl">'+t+'</span><div class="flt"></div>';const f=r.lastChild;
+  els.forEach(e=>f.appendChild(e));if(extra)f.insertAdjacentHTML('beforeend',extra);return r};
+ G.forEach(([t,ks,extra])=>{const els=ks.map(k=>all.find(e=>e.dataset.b===k)).filter(Boolean);els.forEach(e=>used.add(e));rows.push(row(t,els,extra))});
+ const rest=all.filter(e=>!used.has(e));if(rest.length)rows.push(row('أخرى',rest));
+ bx.classList.remove('flt');bx.classList.add('bkg');bx.replaceChildren(...rows);
+})();
 </script>
 </body>
 </html>
