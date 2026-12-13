@@ -396,6 +396,16 @@ function axLine(id){const a=AX[id];if(!a)return'لم يُوصف بعد';const mm
 function axTag(id){if(!AX[id])return tag(R[id].g);const c=clsOf(id,AW.dec[id]===1);const k={IT:'g3',NT:'g3',IM:'g2',NM:'g1',IX:'g1',X:'g0'}[c];
  return'<span class="tag '+k+'">'+esc((AX[id].m[0]||(AW.asl?'إمامي':'مذهبه غير معلوم'))+' · '+(AX[id].w[2]&&AW.dec[id]==null?AX[id].w[0]+' أو ثقة':wOf(id,AW.dec[id]===1)))+'</span>'}
 function srcList(L){return L.length?L.map(s=>'<div class="q">'+esc(s[1])+'<cite>'+esc(s[0])+(s[2]?' — '+esc(s[2]):'')+'</cite></div>').join(''):'<p class="lab">لا نص فيه في المصادر المجموعة هنا.</p>'}
+/* MRRIJAL */
+const MRA={"ib_hashim": {"h": "ثقة", "s": "يرى أنه لم يوثَّق صريحًا في كتب الرجال، لكنه ثقة عند المتقدمين بشواهد عديدة، منها قول ابن طاووس في رواة حديث هو منهم «ثقات بالاتفاق»، وتثبت وثاقته أيضًا بتوصيف المفيد رواةَ أحاديث ذبائح أهل الكتاب بالثقة.", "E": [{"k": "في ردّ عدّ رواياته حسانًا", "t": "وثانياً: إن رواية الحلبي صحيحة على الصحيح، لأن إبراهيم بن هاشم وإن لم يوثق صريحاً في كتب الرجال إلا أنه لا ينبغي الشك في أنه كان ثقة عند المتقدمين لشواهد عديدة ذكرت في محلها، ومنها قول السيد ابن طاووس بشأن رواة حديث هو منهم أنهم (ثقات بالاتفاق)", "c": "بحوث في شرح مناسك الحج، ج21، ص244 (وأحال على فلاح السائل ص158). وقبله في ص243 حكاية قول فخر المحققين: «لم يصرح بوثاقته وإنما مدح مدحاً معتداً»"}, {"k": "بتوثيق المفيد", "t": "ويضاف إلى ما تقدم ثبوت وثاقة إبراهيم بن هاشم بناءً على عدم ثبوتها من طريق آخر", "c": "قبسات من علم الرجال، ج3، ص13 (والنص نفسه في بحوث في شرح مناسك الحج، ج21، ص386)", "f": "أن وصف المفيد رواةَ الروايات العشر في تحريم ذبائح أهل الكتاب بـ«الستر والديانة والثقة والحفظ والأمانة» (ص11) يؤخذ به ولم يثبت أنه على التغليب (ص13)، فتثبت به وثاقة إبراهيم بن هاشم لمن لم يثبتها من طريق آخر.", "q": [3, 11]}, {"k": "ثقة، مع التوقف فيما يتفرد به", "t": "إن إبراهيم بن هاشم وإن كان ثقة على الصحيح إلا أن الثقة إذا تفرّد بخبر أو نحوه عمّن تكون رواياته معروفة وعلمه مبثوثاً بين الناس لكثرة تلامذته أو لانتشار كتبه فإنه لا يقبل منه، لأنه لا يحصل الوثوق النوعي بنقله", "c": "قبسات من علم الرجال، ج3، ص659–660 (والنص نفسه في بحوث في شرح مناسك الحج، ج19، ص215)", "f": "هذا ضابط في قبول الرواية لا في حال الراوي. وأجاب عنه في الرواية نفسها بأن «عدم عثور الصدوق على من روى الرواية المبحوث عنها غير إبراهيم بن هاشم لا يشكّل مانعًا من تحقق الوثوق النوعي بها» (ج3، ص662).", "q": [3, 659]}], "n": "النصوص من تطبيق الرضا بصفحات الطبعة المطبوعة. لم يُغيَّر حكم التطبيق الافتراضي، والقرار لك."}};
+function mrBlock(id){const a=MRA[id];if(!a)return'';
+ return'<details class="card mra" open><summary><b>رأي السيد محمد رضا السيستاني: '+esc(a.h)+'</b></summary>'+(a.s?'<p>'+esc(a.s)+'</p>':'')+
+  a.E.map(e=>'<div class="q" style="margin:8px 0">'+(e.k?'<b>'+esc(e.k)+': </b>':'')+'«'+esc(e.t)+'»<cite>'+esc(e.c)+'</cite>'+(e.f?'<div class="lab">فهمنا: '+esc(e.f)+'</div>':'')+
+   (e.q?'<button class="btn g" data-mrq="'+e.q[0]+'_'+e.q[1]+'">افتح الصفحة في القبسات</button>':'')+'</div>').join('')+
+  (a.n?'<p class="lab">'+esc(a.n)+'</p>':'')+'</details>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mrq]');if(!b)return;const[v,p]=b.dataset.mrq.split('_').map(Number);
+ location.hash='maktaba';showBook('qb');qbLoad().then(()=>qbRead(v-1,p))});
+/* /MRRIJAL */
 function axBlock(id){const a=AX[id];if(!a)return'';
  return'<div class="card"><h3 style="margin-top:0">المذهب: '+esc(a.m[0]||'لم يُنصّ عليه')+'</h3>'+(a.m[0]?srcList(a.m[1]):'<p class="lab">'+(AW.asl?'يُعامل إماميًا بقاعدة «أصالة الإمامية فيمن لم يُذكر مذهبه»، وهي من إعدادات جدول الأوصاف.':'لا يُعامل إماميًا، لأنك لم تقبل قاعدة «أصالة الإمامية».')+'</p>')
  +'<h3>الوثاقة: '+esc(a.w[0])+'</h3>'+srcList(a.w[1])+(a.w[2]?'<p><b>وثاقته مختلف فيها:</b> '+esc(a.w[2][1])+'</p><div class="row">'+[[1,'أقبل توثيقه'],[0,'لا أقبله'],['','لم أقرّر']].map(([v,t])=>'<button class="chip'+((AW.dec[id]===v)||(v===''&&AW.dec[id]==null)?' on':'')+'" data-awd="'+id+':'+v+'">'+t+'</button>').join('')+'</div>':'')+'</div>'}
@@ -581,7 +591,7 @@ function openR(id,tab){
  location.hash='ruwat';const r=R[id];tab=tab||'q';let mine='';try{mine=localStorage.getItem('eval_'+id)||''}catch(e){}
  const T=[['q','الأقوال'],['t','الطبقة'],['s','المشايخ والتلاميذ'],['a','الأسانيد'],['m','تقييمي']];
  let body='';
- if(tab==='q')body=axBlock(id)+'<h3>رجال النجاشي</h3>'+(r.nj&&NJ[r.nj]?njBlock(NJ[r.nj],'nj'):'<p class="lab">لا ترجمة له فيه.</p>')+'<h3>رجال الطوسي</h3>'+(r.tu&&r.tu.length?r.tu.map(i=>BK.tu.M[i]?njBlock(BK.tu.M[i],'tu'):'').join(''):'<p class="lab">لم يُربط بموضع منه بعد.</p>')+(r.gh&&r.gh.length?'<h3>رجال ابن الغضائري</h3>'+r.gh.map(i=>BK.gh.M[i]?njBlock(BK.gh.M[i],'gh'):'').join(''):'')+[['fh','فهرست الطوسي'],['ks','رجال الكشي'],['bq','رجال البرقي']].map(([k,t])=>r[k]&&r[k].length?'<h3>'+t+'</h3>'+r[k].map(i=>BK[k].M[i]?njBlock(BK[k].M[i],k):'').join(''):'').join('')+khBlock(r)+'<p class="lab">ألفاظ الجرح والتعديل مستخرجة آليًا من النص، وقد يعود اللفظ إلى غير المترجَم.</p>'+(r.q.length?'<h3>أقوال أخرى</h3>':'')+r.q.map(x=>'<div class="q">'+esc(x[1])+'<cite>'+esc(x[0])+'</cite></div>').join('')+(r.ij?'<p class="lab">من أصحاب الإجماع.</p>':'');
+ if(tab==='q')body=axBlock(id)+mrBlock(id)+'<h3>رجال النجاشي</h3>'+(r.nj&&NJ[r.nj]?njBlock(NJ[r.nj],'nj'):'<p class="lab">لا ترجمة له فيه.</p>')+'<h3>رجال الطوسي</h3>'+(r.tu&&r.tu.length?r.tu.map(i=>BK.tu.M[i]?njBlock(BK.tu.M[i],'tu'):'').join(''):'<p class="lab">لم يُربط بموضع منه بعد.</p>')+(r.gh&&r.gh.length?'<h3>رجال ابن الغضائري</h3>'+r.gh.map(i=>BK.gh.M[i]?njBlock(BK.gh.M[i],'gh'):'').join(''):'')+[['fh','فهرست الطوسي'],['ks','رجال الكشي'],['bq','رجال البرقي']].map(([k,t])=>r[k]&&r[k].length?'<h3>'+t+'</h3>'+r[k].map(i=>BK[k].M[i]?njBlock(BK[k].M[i],k):'').join(''):'').join('')+khBlock(r)+'<p class="lab">ألفاظ الجرح والتعديل مستخرجة آليًا من النص، وقد يعود اللفظ إلى غير المترجَم.</p>'+(r.q.length?'<h3>أقوال أخرى</h3>':'')+r.q.map(x=>'<div class="q">'+esc(x[1])+'<cite>'+esc(x[0])+'</cite></div>').join('')+(r.ij?'<p class="lab">من أصحاب الإجماع.</p>':'');
  if(tab==='t')body='<div data-tbbox="'+esc(id)+'">'+tbqHTML(id)+'</div>';
  if(tab==='s'||tab==='a')body='<div id="rvx"><p class="lab">جارٍ تحميل أسانيد الكتب…</p></div>';/* smpfix1 */
  if(tab==='m')body='<p class="lab">رأيك الخاص في الراوي، يُحفظ على هذا الجهاز.</p><textarea id="mine">'+esc(mine)+'</textarea><div class="row" style="margin-top:8px"><button class="btn" id="sv">حفظ</button><span class="lab" id="svd"></span></div>';
@@ -1206,7 +1216,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='62ed9004c9';
+var APPV='bececbdec4';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
