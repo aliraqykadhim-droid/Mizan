@@ -161,7 +161,8 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 </style>
 <section data-v="turuq">
 <h2>الطرق بين راويين</h2>
-<p class="lab">اختر الراويين، فتظهر كل الطرق بينهما في أسانيد الكافي والتهذيب والاستبصار والفقيه، وعدد الأسانيد في كل طريق وأحاديثه.</p><div class="sel">
+<p class="lab">اختر الراويين، فتظهر كل الطرق بينهما في أسانيد الكافي والتهذيب والاستبصار والفقيه، وعدد الأسانيد في كل طريق وأحاديثه.</p><div class="flt" id="tqo"></div>
+<div class="sel">
 <label><span class="lab">من (الأعلى، الشيخ)</span><input id="tqa" class="tqi" autocomplete="off" placeholder="اكتب اسم الراوي"><div class="tqs" id="tqas"></div></label>
 <button class="btn g" id="sw" aria-label="تبديل">⇄</button>
 <label><span class="lab">إلى (الأدنى، الراوي عنه)</span><input id="tqb" class="tqi" autocomplete="off" placeholder="اكتب اسم الراوي"><div class="tqs" id="tqbs"></div></label>
@@ -563,7 +564,8 @@ let flt='all';
 function listR(){
  const f=[['all','الكل'],[3,'ثقة'],[2,'ممدوح'],[1,'مختلف فيه'],[0,'ضعيف أو مجهول']];
  const ids=Object.keys(R).filter(k=>!R[k].kx&&(flt==='all'||R[k].g===+flt));
- $('rv').innerHTML='<h2>الرواة</h2><p><button class="btn" data-kl="1">رواة أسانيد الكافي كلها</button></p><p class="lab">القائمة أدناه رواة الملفات المفصّلة (الأقوال والطبقة والتقييم).</p><div class="flt">'+f.map(x=>'<button class="chip'+(String(x[0])===String(flt)?' on':'')+'" data-f="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><ul class="lst">'+ids.map(k=>'<li><button data-r="'+k+'"><span class="nm">'+esc(R[k].n)+tag(R[k].g)+'</span><span class="lab">'+(IDX[k]?IDX[k].size:0)+' سند</span></button></li>').join('')+'</ul>';
+ $('rv').innerHTML='<h2>الرواة</h2><p><button class="btn" data-kl="1">رواة أسانيد الكافي كلها</button></p><p class="lab">القائمة أدناه رواة الملفات المفصّلة (الأقوال والطبقة والتقييم).</p><div class="flt">'+f.map(x=>'<button class="chip'+(String(x[0])===String(flt)?' on':'')+'" data-f="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><ul class="lst">'+ids.map(k=>'<li><button data-r="'+k+'"><span class="nm">'+esc(R[k].n)+tag(R[k].g)+'</span><span class="lab" data-rc="'+k+'"></span></button></li>').join('')+'</ul>';
+ tqReady().then(()=>document.querySelectorAll('#rv [data-rc]').forEach(e=>{const K=tqKey(e.dataset.rc);e.textContent=tqSanad(K&&TQ.cnt[K]||0)}));
 }
 function khOf(r){const s=new Set(r.kh||[]);const add=(k,i)=>{const v=KHL[k]&&KHL[k][i];if(v)s.add(v)};if(r.nj)add('nj',r.nj);for(const k of ['fh','gh','tu'])(r[k]||[]).forEach(i=>add(k,i));return[...s]}
 function khBlock(r){const nn=norm(r.n);const a=khOf(r).map(i=>BK.kh.M[i]).filter(Boolean);const A=a.length?a:BK.kh.L.filter(x=>norm(x[1])===nn);const T=BK.kt.L.filter(x=>norm(x[1])===nn);if(!A.length&&!T.length)return'<h3>معجم رجال الحديث</h3><p class="lab">لم تُعثر على ترجمة بالاسم نفسه؛ ابحث في المعجم من قائمة الكتب.</p>';return'<h3>معجم رجال الحديث</h3>'+(a.length?'<p class="lab">رُبطت الترجمة بمطابقة نص الأصل الذي ينقله المعجم.</p>':'<p class="lab">مطابقة آلية بالاسم، فتحقق من أنها الترجمة المقصودة.</p>')+A.map(x=>njBlock(x,'kh')).join('')}
@@ -581,11 +583,10 @@ function openR(id,tab){
  let body='';
  if(tab==='q')body=axBlock(id)+'<h3>رجال النجاشي</h3>'+(r.nj&&NJ[r.nj]?njBlock(NJ[r.nj],'nj'):'<p class="lab">لا ترجمة له فيه.</p>')+'<h3>رجال الطوسي</h3>'+(r.tu&&r.tu.length?r.tu.map(i=>BK.tu.M[i]?njBlock(BK.tu.M[i],'tu'):'').join(''):'<p class="lab">لم يُربط بموضع منه بعد.</p>')+(r.gh&&r.gh.length?'<h3>رجال ابن الغضائري</h3>'+r.gh.map(i=>BK.gh.M[i]?njBlock(BK.gh.M[i],'gh'):'').join(''):'')+[['fh','فهرست الطوسي'],['ks','رجال الكشي'],['bq','رجال البرقي']].map(([k,t])=>r[k]&&r[k].length?'<h3>'+t+'</h3>'+r[k].map(i=>BK[k].M[i]?njBlock(BK[k].M[i],k):'').join(''):'').join('')+khBlock(r)+'<p class="lab">ألفاظ الجرح والتعديل مستخرجة آليًا من النص، وقد يعود اللفظ إلى غير المترجَم.</p>'+(r.q.length?'<h3>أقوال أخرى</h3>':'')+r.q.map(x=>'<div class="q">'+esc(x[1])+'<cite>'+esc(x[0])+'</cite></div>').join('')+(r.ij?'<p class="lab">من أصحاب الإجماع.</p>':'');
  if(tab==='t')body='<div data-tbbox="'+esc(id)+'">'+tbqHTML(id)+'</div>';
- if(tab==='s'){const a=shuyukh(id),b=talamidh(id);body='<h3>يروي عن</h3>'+(a.length?a.map(k=>'<button class="chip" data-r="'+k+'">'+esc(R[k].n)+'</button>').join(' '):'<p class="lab">لا يوجد في المادة الحالية.</p>')+'<h3>يروي عنه</h3>'+(b.length?b.map(k=>'<button class="chip" data-r="'+k+'">'+esc(R[k].n)+'</button>').join(' '):'<p class="lab">لا يوجد في المادة الحالية.</p>')}
- if(tab==='a'){const s=IDX[id]?[...IDX[id]]:[];body=s.length?s.map(n=>'<div class="card nass" style="font-size:17px"><b>'+SRC+'، ح'+n+': </b><span class="isn">'+esc(H[n-1].isn)+'</span></div>').join(''):'<p class="lab">لم يقع في أسانيد المادة الحالية.</p>'}
+ if(tab==='s'||tab==='a')body='<div id="rvx"><p class="lab">جارٍ تحميل أسانيد الكتب…</p></div>';/* smpfix1 */
  if(tab==='m')body='<p class="lab">رأيك الخاص في الراوي، يُحفظ على هذا الجهاز.</p><textarea id="mine">'+esc(mine)+'</textarea><div class="row" style="margin-top:8px"><button class="btn" id="sv">حفظ</button><span class="lab" id="svd"></span></div>';
  $('rv').innerHTML='<button class="back" id="bk">→ كل الرواة</button><h2>'+esc(r.n)+'</h2>'+(AX[id]?axTag(id):tag(r.g))+'<div class="tabs">'+T.map(x=>'<button data-t="'+x[0]+'" class="'+(x[0]===tab?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'+body;
- $('rv').dataset.id=id;if(typeof kLoad==='function')kLoad().then(()=>{const i=KF.RK[id];if(i!=null&&$('rv').dataset.id===id){const b=document.createElement('p');b.innerHTML='<button class="btn g" data-kp="'+i+'">رواياته في الكافي والتهذيب والاستبصار ('+(KF.IX[i]||[]).length+')</button>';$('rv').querySelector('.tabs').before(b)}});
+ $('rv').dataset.id=id;if(tab==='s'||tab==='a')rvFill(id,tab);if(typeof kLoad==='function')kLoad().then(()=>{const i=KF.RK[id];if(i!=null&&$('rv').dataset.id===id){const b=document.createElement('p');b.innerHTML='<button class="btn g" data-kp="'+i+'">رواياته في الكافي والتهذيب والاستبصار ('+(KF.IX[i]||[]).length+')</button>';$('rv').querySelector('.tabs').before(b)}});
  if(tab==='m')$('sv').onclick=()=>{try{localStorage.setItem('eval_'+id,$('mine').value);$('svd').textContent='حُفظ.'}catch(e){$('svd').textContent='تعذّر الحفظ في هذا المتصفح.'}};
 }
 $('rv').addEventListener('click',e=>{const t=e.target;
@@ -639,7 +640,7 @@ function paths(){const out=$('pout');out.innerHTML='<p class="lab">جارٍ تح
     '<details data-tqx="'+x+'"><summary class="lab">اعرض الأحاديث وافتحها</summary><div class="tqh"></div></details></div>'}).join('')+
    '<p class="lab">يُحسب السند مرة واحدة في الطريق وإن تكرر فيه. والراوي محسوب على تمييزه في التطبيق (المقرر والآلي والقرائن)، فما لم يُميَّز لا يدخل في العدّ. وفي الفقيه يوصل السند بطريق الصدوق في المشيخة.</p>'})}
 function tqSug(inp,box){const q=inp.dataset.f?'':norm(inp.value);if(!TQ.keys){box.innerHTML='';return}
- box.innerHTML=(q.length<2?'<small class="lab">أكثر الرواة ورودًا. اكتب حرفين أو أكثر للبحث في كل الرواة ('+TQ.keys.length+').</small>':'')+TQ.keys.filter(x=>q.length<2||x[1].includes(q)).slice(0,40).map(x=>'<button data-tqk="'+x[0]+'">'+esc(tqNm(x[0]))+(tqFull(x[0])!==tqNm(x[0])?' <small>'+esc(tqFull(x[0]).split(':').slice(1).join(':'))+'</small>':'')+' <small>('+tqSanad(x[2])+')</small></button>').join('')+(q.length>=2&&!TQ.keys.some(x=>x[1].includes(q))?'<small class="lab">لا راوي مميَّز بهذا الاسم في الأسانيد.</small>':'')}
+ box.innerHTML=(q.length<2?'<small class="lab">'+(tqSort()==='a'?'أول الرواة بالحروف':'أكثر الرواة ورودًا')+'. اكتب حرفين أو أكثر للبحث في كل الرواة ('+TQ.keys.length+').</small>':'')+tqSorted(q).map(x=>'<button data-tqk="'+x[0]+'">'+esc(tqNm(x[0]))+(tqFull(x[0])!==tqNm(x[0])?' <small>'+esc(tqFull(x[0]).split(':').slice(1).join(':'))+'</small>':'')+' <small>('+tqSanad(x[2])+')</small></button>').join('')+(q.length>=2&&!TQ.keys.some(x=>x[1].includes(q))?'<small class="lab">لا راوي مميَّز بهذا الاسم في الأسانيد.</small>':'')}
 ['a','b'].forEach(s=>{const inp=$('tq'+s),box=$('tq'+s+'s');
  inp.oninput=e=>{if(e)delete inp.dataset.f;if(!TQ.keys)kLoad().then(()=>fqLoad().catch(()=>null)).then(()=>{tqBuild();tqSug(inp,box)});else tqSug(inp,box)};
  inp.onfocus=()=>{inp.select();inp.dataset.f='1';inp.oninput()};
@@ -651,15 +652,56 @@ $('pout').addEventListener('click',e=>{const t=e.target;if(t.id==='tqrev')return
  const m=t.closest('[data-tqm]');if(m){const box=m.closest('.tqh'),d=m.closest('details');box.innerHTML=tqRefs([...TQ.L[+d.dataset.tqx].hs],+m.dataset.tqm+300);return}
  const g=t.closest('[data-tg]');if(g){const[w,bi,ji,hi]=g.dataset.tg.split('_');if(w==='fq')return fqGo(+bi,+ji,+hi);return kGo(+bi,+ji,+hi)}});
 
+/* smpfix1 (2026-12-13): ملف الراوي والبحث العام من كل الأسانيد المحمّلة بدل عينة الأحاديث العشرين، وترتيب الرواة في الطرق */
+const tqReady=()=>kLoad().then(()=>fqLoad().catch(()=>null)).then(()=>{tqBuild();return TQ});
+const tqKey=id=>KF.RK&&KF.RK[id]!=null?'p'+KF.RK[id]:(/^fq\d+$/.test(id)?'q'+id.slice(2):null);
+const tqRid=k=>k[0]==='p'?kid(+k.slice(1)):k[0]==='q'?'fq'+k.slice(1):null;
+const tqSort=()=>{try{return localStorage.getItem('tq_sort_v1')||'f'}catch(e){return'f'}};
+function tqSorted(q){const ok=x=>q.length<2||x[1].includes(q);if(tqSort()!=='a')return TQ.keys.filter(ok).slice(0,40);
+ if(!TQ.keysA){const c=new Intl.Collator('ar');TQ.keysA=TQ.keys.slice().sort((a,b)=>c.compare(a[1],b[1]))}
+ /* بالحروف: ما يبدأ بالمكتوب أولًا، ثم ما يقع المكتوب في وسطه */
+ const L=TQ.keysA.filter(ok);return q.length<2?L.slice(0,40):L.filter(x=>x[1].startsWith(q)).concat(L.filter(x=>!x[1].startsWith(q))).slice(0,40)}
+function tqoDraw(){const o=tqSort();$('tqo').innerHTML='<span class="lab">ترتيب أسماء الرواة: </span>'+[['f','بكثرة الرواية'],['a','بالحروف']].map(([k,n])=>'<button class="chip'+(o===k?' on':'')+'" data-tqo="'+k+'">'+n+'</button>').join(' ')}
+tqoDraw();$('tqo').addEventListener('click',e=>{const b=e.target.closest('[data-tqo]');if(!b)return;try{localStorage.setItem('tq_sort_v1',b.dataset.tqo)}catch(x){}tqoDraw()});
+function tqOcc(K){const S=new Set();TQ.ch.forEach(([ks,src])=>{if(ks.includes(K))S.add(src)});return S}
+function tqNb(K,d){const c={};TQ.ch.forEach(([ks,src])=>{for(let i=0;i<ks.length;i++)if(ks[i]===K){const o=ks[i+d];if(o&&o[0]!=='r'&&o!==K)(c[o]=c[o]||new Set).add(src)}});return Object.entries(c).map(([k,v])=>[k,v.size]).sort((a,b)=>b[1]-a[1])}
+function tqHt(src){const[w,bi,ji,hi]=src.split('_');const h=(w==='fq'?FQ.D:KF.D).B[+bi].b[+ji][1][+hi];return h}
+function tqIsnList(L,n){return L.slice(0,n).map(s=>{const h=tqHt(s);return'<div class="card"><button class="kw" data-tg="'+s+'">'+esc(tqSrc(s))+'</button><div class="nass isn" style="font-size:16px">'+esc(String(h.t||'').slice(0,+h.k||200))+'</div></div>'}).join('')+(L.length>n?'<button class="btn g" data-rvm="'+n+'">عرض المزيد ('+(L.length-n)+' باقية)</button>':'')}
+function tqOrd(S){return['k','th','is','fq'].map(w=>[...S].filter(s=>s.startsWith(w+'_'))).flat()}
+function rvNbHTML(K,L,up){const chip=([k,n])=>'<span style="display:inline-block;max-width:100%;margin:2px"><button class="chip" data-r="'+esc(tqRid(k))+'">'+esc(tqNm(k))+'</button><button class="kw" data-tqp="'+(up?k+'|'+K:K+'|'+k)+'" title="الطرق والأحاديث">'+tqSanad(n)+'</button></span>';
+ return L.length?L.slice(0,60).map(chip).join('')+(L.length>60?'<details><summary class="lab">البقية ('+(L.length-60)+')</summary>'+L.slice(60).map(chip).join('')+'</details>':''):'<p class="lab">لا أحد في الأسانيد المحمّلة.</p>'}
+function rvFill(id,tab){tqReady().then(()=>{if($('rv').dataset.id!==id||!$('rvx'))return;const K=tqKey(id);
+ if(!K||!TQ.cnt[K]){$('rvx').innerHTML='<p class="lab">لم يقع مميَّزًا في أسانيد الكافي والتهذيب والاستبصار والفقيه.</p>';return}
+ if(tab==='s'){const a=tqNb(K,1),b=tqNb(K,-1);
+  $('rvx').innerHTML='<p class="lab">من أسانيد الكافي والتهذيب والاستبصار والفقيه، مرتّبون بعدد الأسانيد. اضغط الاسم لملفه، والعدد لترى الطرق والأحاديث.</p><h3>يروي عن ('+a.length+')</h3>'+rvNbHTML(K,a,1)+'<h3>يروي عنه ('+b.length+')</h3>'+rvNbHTML(K,b,0)}
+ else{const S=tqOcc(K);RVL=tqOrd(S);$('rvx').innerHTML='<p class="lab">يقع في '+tqSanad(S.size)+': '+tqBy(S)+'.</p>'+'<div id="rvxl">'+tqIsnList(RVL,100)+'</div>'}})}
+let RVL=[];
+$('rv').addEventListener('click',e=>{const t=e.target;
+ const g=t.closest('[data-tg]');if(g){e.stopImmediatePropagation();const[w,bi,ji,hi]=g.dataset.tg.split('_');return w==='fq'?fqGo(+bi,+ji,+hi):kGo(+bi,+ji,+hi)}
+ const m=t.closest('[data-rvm]');if(m){e.stopImmediatePropagation();$('rvxl').innerHTML=tqIsnList(RVL,+m.dataset.rvm+200);return}
+ const p=t.closest('[data-tqp]');if(p){e.stopImmediatePropagation();const[a,b]=p.dataset.tqp.split('|');TQ.A=a;TQ.B=b;TQ.d0=1;$('tqa').value=tqNm(a);$('tqb').value=tqNm(b);location.hash='turuq';paths();window.scrollTo(0,0)}},true);
+/* البحث العام في متون الأحاديث وأسانيدها */
+let QHL=[],QHQ='';
+function qHad(q){if(!$('qh'))return;$('qh').innerHTML='<p class="lab">جارٍ البحث في الأحاديث…</p>';
+ tqReady().then(()=>{if(norm($('q').value)!==q||!$('qh'))return;
+  if(!TQ.NT){TQ.NT=[];KF.D.B.forEach((bk,bi)=>bk.b.forEach((bb,ji)=>bb[1].forEach((h,hi)=>TQ.NT.push([norm(h.t||''),(bk.w||'k')+'_'+bi+'_'+ji+'_'+hi]))));if(FQ.D)FQ.D.B.forEach((bk,bi)=>bk.b.forEach((bb,ji)=>bb[1].forEach((h,hi)=>TQ.NT.push([norm(h.t||''),'fq_'+bi+'_'+ji+'_'+hi]))))}
+  const L=TQ.NT.filter(x=>x[0].includes(q)).map(x=>x[1]);QHL=L;QHQ=q;
+  if(!L.length){$('qh').innerHTML='';return}const nn=$('qnone');if(nn)nn.remove();
+  $('qh').innerHTML='<h3>في الأحاديث ('+L.length+')</h3><p class="lab">'+tqBy(L)+'. العبارة تُطلب متصلة كما كُتبت؛ وللبحث بكلمات متفرقة استعمل البحث داخل الكتاب.</p><div id="qhl">'+qHadList(40)+'</div>'})}
+function qHadList(n){return QHL.slice(0,n).map(s=>'<div class="card"><button class="kw" data-tg="'+s+'">'+esc(tqSrc(s))+'</button><div class="nass" style="font-size:17px">…'+hl(tqHt(s).t||'',QHQ)+'…</div></div>').join('')+(QHL.length>n?'<button class="btn g" data-qhm="'+n+'">عرض المزيد ('+(QHL.length-n)+' باقية)</button>':'')}
+$('qout').addEventListener('click',e=>{const t=e.target;
+ const g=t.closest('[data-tg]');if(g){e.stopImmediatePropagation();const[w,bi,ji,hi]=g.dataset.tg.split('_');return w==='fq'?fqGo(+bi,+ji,+hi):kGo(+bi,+ji,+hi)}
+ const m=t.closest('[data-qhm]');if(m){e.stopImmediatePropagation();$('qhl').innerHTML=qHadList(+m.dataset.qhm+100)}},true);
 /* البحث */
 function hl(text,q){let nt='',map=[];for(let i=0;i<text.length;i++){const c=/[\u064B-\u0652\u0670\u0640]/.test(text[i])?'':text[i].replace(/[أإآ]/,'ا').replace('ى','ي').replace('ة','ه');if(c.length){nt+=c;map.push(i)}}
  const idx=nt.indexOf(q);if(idx<0)return esc(text.slice(0,140));const s=map[idx],e=map[idx+q.length-1]+1;
  return esc(text.slice(Math.max(0,s-60),s))+'<mark>'+esc(text.slice(s,e))+'</mark>'+esc(text.slice(e,e+80))}
 $('q').oninput=()=>{const q=norm($('q').value);if(q.length<2){$('qout').innerHTML='';return}
  const rs=Object.keys(R).filter(k=>norm(R[k].n).includes(q));
- const hs=H.filter(h=>norm(h.isn+' '+h.m).includes(q));
+ const hs=[];
  const RS=['nj','tu','gh','fh','ks','bq','kh'].map(k=>[k,BK[k].L.filter(x=>x[8].includes(q))]);const ns=RS.flatMap(r=>r[1]);
- $('qout').innerHTML=(rs.length?'<h3>في الرواة</h3><ul class="lst">'+rs.map(k=>'<li><button data-r="'+k+'"><span class="nm">'+esc(R[k].n)+tag(R[k].g)+'</span></button></li>').join('')+'</ul>':'')+(hs.length?'<h3>في الأحاديث</h3>'+hs.map(h=>'<div class="card"><div class="lab">'+SRC+'، ح'+h.n+'</div><div class="nass" style="font-size:18px">…'+hl(h.isn+' '+h.m,q)+'…</div></div>').join(''):'')+RS.map(([k,L])=>L.length?'<h3>في '+BK[k].t+' ('+L.length+')</h3>'+L.slice(0,40).map(x=>'<div class="card"><button class="ent" style="border:0;padding:0" data-k="'+k+'" data-e="'+x[0]+'">'+esc(x[7])+' ـ '+esc(x[1])+'<small>'+(String(x[3]).startsWith('ج')?'':'ص')+esc(x[3])+'</small></button>'+(k==='tu'||k==='ks'||k==='bq'?'<div class="lab">'+esc(x[2])+'</div>':'')+'<div class="nass" style="font-size:17px">'+hl(k==='kh'||k==='kt'?x[4].slice(0,300)+'…':x[4],q)+'</div></div>').join('')+(L.length>40?'<p class="lab">ظهرت أول ٤٠ نتيجة من هذا الكتاب؛ زد كلمات البحث للتضييق.</p>':''):'').join('')+(!rs.length&&!hs.length&&!ns.length?'<p class="lab">لا نتائج.</p>':'');
+ $('qout').innerHTML=(rs.length?'<h3>في الرواة</h3><ul class="lst">'+rs.map(k=>'<li><button data-r="'+k+'"><span class="nm">'+esc(R[k].n)+tag(R[k].g)+'</span></button></li>').join('')+'</ul>':'')+'<div id="qh"></div>'+RS.map(([k,L])=>L.length?'<h3>في '+BK[k].t+' ('+L.length+')</h3>'+L.slice(0,40).map(x=>'<div class="card"><button class="ent" style="border:0;padding:0" data-k="'+k+'" data-e="'+x[0]+'">'+esc(x[7])+' ـ '+esc(x[1])+'<small>'+(String(x[3]).startsWith('ج')?'':'ص')+esc(x[3])+'</small></button>'+(k==='tu'||k==='ks'||k==='bq'?'<div class="lab">'+esc(x[2])+'</div>':'')+'<div class="nass" style="font-size:17px">'+hl(k==='kh'||k==='kt'?x[4].slice(0,300)+'…':x[4],q)+'</div></div>').join('')+(L.length>40?'<p class="lab">ظهرت أول ٤٠ نتيجة من هذا الكتاب؛ زد كلمات البحث للتضييق.</p>':''):'').join('')+(!rs.length&&!ns.length?'<p class="lab" id="qnone">لا نتائج في الرواة ولا في كتب الرجال.</p>':'');
+ clearTimeout(window._qhT);window._qhT=setTimeout(()=>qHad(q),300);
 };
 $('qout').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r)return openR(r.dataset.r);const en=e.target.closest('[data-e]');if(en){location.hash='maktaba';showBook(en.dataset.k||'nj');njOpen(+en.dataset.e,en.dataset.k||'nj')}});
 
@@ -1164,7 +1206,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='f83f4819f2';
+var APPV='62ed9004c9';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
