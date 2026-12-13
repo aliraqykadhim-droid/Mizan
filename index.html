@@ -156,7 +156,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font:18px/1.6 Amiri,serif}
 .path span.a{color:var(--mut);font-size:14px}
 .sel .tqi{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--soft);font-size:16px;box-sizing:border-box}
-.tqs{display:flex;flex-direction:column;gap:2px;margin-top:4px;max-height:16em;overflow:auto}.tqs:empty{display:none}.tqs button{text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff);padding:6px 8px;font-size:15px;color:inherit}.tqs small{color:var(--mut)}
+.sel label{position:relative}.tqs{display:flex;flex-direction:column;gap:2px;margin-top:4px;max-height:20em;overflow:auto;position:absolute;z-index:20;inset-inline:0;top:100%;background:var(--bg,#fff);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.15)}.tqs:empty{display:none}.tqs button{text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff);padding:6px 8px;font-size:15px;color:inherit}.tqs small{color:var(--mut)}
 .tqv{font-size:15px;margin-top:6px}.tqv b{color:#0b4f4a}.tqh{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 </style>
 <section data-v="turuq">
@@ -638,11 +638,12 @@ function paths(){const out=$('pout');out.innerHTML='<p class="lab">جارٍ تح
     '<div class="tqv"><b>'+tqVia(nv)+'</b>'+(nv?' ('+e.p.slice(1,-1).map(k=>esc(tqNm(k))).join('، ')+')':'')+'. ورد في '+tqSanad(e.hs.size)+': '+tqBy(e.hs)+'.</div>'+
     '<details data-tqx="'+x+'"><summary class="lab">اعرض الأحاديث وافتحها</summary><div class="tqh"></div></details></div>'}).join('')+
    '<p class="lab">يُحسب السند مرة واحدة في الطريق وإن تكرر فيه. والراوي محسوب على تمييزه في التطبيق (المقرر والآلي والقرائن)، فما لم يُميَّز لا يدخل في العدّ. وفي الفقيه يوصل السند بطريق الصدوق في المشيخة.</p>'})}
-function tqSug(inp,box){const q=norm(inp.value);if(!TQ.keys||q.length<2){box.innerHTML='';return}
- box.innerHTML=TQ.keys.filter(x=>x[1].includes(q)).slice(0,25).map(x=>'<button data-tqk="'+x[0]+'">'+esc(tqNm(x[0]))+(tqFull(x[0])!==tqNm(x[0])?' <small>'+esc(tqFull(x[0]).split(':').slice(1).join(':'))+'</small>':'')+' <small>('+tqSanad(x[2])+')</small></button>').join('')||'<small class="lab">لا راوي مميَّز بهذا الاسم في الأسانيد.</small>'}
+function tqSug(inp,box){const q=inp.dataset.f?'':norm(inp.value);if(!TQ.keys){box.innerHTML='';return}
+ box.innerHTML=(q.length<2?'<small class="lab">أكثر الرواة ورودًا. اكتب حرفين أو أكثر للبحث في كل الرواة ('+TQ.keys.length+').</small>':'')+TQ.keys.filter(x=>q.length<2||x[1].includes(q)).slice(0,40).map(x=>'<button data-tqk="'+x[0]+'">'+esc(tqNm(x[0]))+(tqFull(x[0])!==tqNm(x[0])?' <small>'+esc(tqFull(x[0]).split(':').slice(1).join(':'))+'</small>':'')+' <small>('+tqSanad(x[2])+')</small></button>').join('')+(q.length>=2&&!TQ.keys.some(x=>x[1].includes(q))?'<small class="lab">لا راوي مميَّز بهذا الاسم في الأسانيد.</small>':'')}
 ['a','b'].forEach(s=>{const inp=$('tq'+s),box=$('tq'+s+'s');
- inp.oninput=()=>{if(!TQ.keys)kLoad().then(()=>fqLoad().catch(()=>null)).then(()=>{tqBuild();tqSug(inp,box)});else tqSug(inp,box)};
- inp.onfocus=()=>inp.select();
+ inp.oninput=e=>{if(e)delete inp.dataset.f;if(!TQ.keys)kLoad().then(()=>fqLoad().catch(()=>null)).then(()=>{tqBuild();tqSug(inp,box)});else tqSug(inp,box)};
+ inp.onfocus=()=>{inp.select();inp.dataset.f='1';inp.oninput()};
+ inp.onblur=()=>setTimeout(()=>box.innerHTML='',250);
  box.addEventListener('click',e=>{const b=e.target.closest('[data-tqk]');if(!b)return;TQ[s.toUpperCase()]=b.dataset.tqk;inp.value=tqNm(b.dataset.tqk);box.innerHTML='';paths()})});
 $('sw').onclick=()=>{[TQ.A,TQ.B]=[TQ.B,TQ.A];const a=$('tqa').value;$('tqa').value=$('tqb').value;$('tqb').value=a;paths()};
 $('pout').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||d.dataset.tqx==null||!d.open)return;const box=d.querySelector('.tqh');if(!box.innerHTML)box.innerHTML=tqRefs([...TQ.L[+d.dataset.tqx].hs],150)},true);
@@ -1163,7 +1164,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='44b53b261a';
+var APPV='f83f4819f2';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
