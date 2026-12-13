@@ -1068,7 +1068,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='245a56c34d';
+var APPV='4ceee13dd9';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
@@ -1169,6 +1169,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const rest=all.filter(e=>!used.has(e));if(rest.length)rows.push(row('أخرى',rest));
  bx.classList.remove('flt');bx.classList.add('bkg');bx.replaceChildren(...rows);
 })();
+</script>
+<style id="bkstyle-css">
+#books.bkg{gap:10px;margin-bottom:12px}
+#books .bkr{--g:var(--pri);align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--g);border-radius:12px;background:linear-gradient(to left,color-mix(in srgb,var(--g) 9%,var(--bg)),var(--bg) 70%)}
+#books .bkr[data-g=riwaya]{--g:light-dark(#0e4d4a,#6cc1b8)}
+#books .bkr[data-g=rijal]{--g:light-dark(#8a5a12,#e0b25c)}
+#books .bkr[data-g=diraya]{--g:light-dark(#4b3a8f,#a898e8)}
+#books .bkr[data-g=other]{--g:var(--mut)}
+#books .bkl{display:flex;align-items:center;gap:6px;min-width:4.4em;padding-top:8px;color:var(--g)}
+#books .bkl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g);flex:none}
+#books .bkr .chip:not(.on){background:var(--bg)}
+</style>
+<script id="bkstyle">
+(function(){const M={'روايات':'riwaya','رجال':'rijal','دراية':'diraya','أخرى':'other'};
+ const go=()=>document.querySelectorAll('#books .bkr').forEach(r=>{const l=r.querySelector('.bkl');if(l&&!r.dataset.g)r.dataset.g=M[l.textContent.trim()]||'other'});
+ go();const b=document.getElementById('books');if(b)new MutationObserver(go).observe(b,{childList:true});})();
 </script>
 </body>
 </html>
