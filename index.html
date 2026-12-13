@@ -155,13 +155,16 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .sel select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--soft);font-size:16px}
 .path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font:18px/1.6 Amiri,serif}
 .path span.a{color:var(--mut);font-size:14px}
+.sel .tqi{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--soft);font-size:16px;box-sizing:border-box}
+.sel label{position:relative}.tqs{display:flex;flex-direction:column;gap:2px;margin-top:4px;max-height:20em;overflow:auto;position:absolute;z-index:20;inset-inline:0;top:100%;background:var(--bg,#fff);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.15)}.tqs:empty{display:none}.tqs button{text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff);padding:6px 8px;font-size:15px;color:inherit}.tqs small{color:var(--mut)}
+.tqv{font-size:15px;margin-top:6px}.tqv b{color:#0b4f4a}.tqh{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 </style>
 <section data-v="turuq">
 <h2>الطرق بين راويين</h2>
-<div class="sel">
-<label><span class="lab">من (الأعلى)</span><select id="pa"></select></label>
+<p class="lab">اختر الراويين، فتظهر كل الطرق بينهما في أسانيد الكافي والتهذيب والاستبصار والفقيه، وعدد الأسانيد في كل طريق وأحاديثه.</p><div class="sel">
+<label><span class="lab">من (الأعلى، الشيخ)</span><input id="tqa" class="tqi" autocomplete="off" placeholder="اكتب اسم الراوي"><div class="tqs" id="tqas"></div></label>
 <button class="btn g" id="sw" aria-label="تبديل">⇄</button>
-<label><span class="lab">إلى (الأدنى)</span><select id="pb"></select></label>
+<label><span class="lab">إلى (الأدنى، الراوي عنه)</span><input id="tqb" class="tqi" autocomplete="off" placeholder="اكتب اسم الراوي"><div class="tqs" id="tqbs"></div></label>
 </div>
 <div id="pout" style="margin-top:14px"></div>
 </section>
@@ -593,18 +596,60 @@ $('rv').addEventListener('click',e=>{const t=e.target;
  const r=t.closest('[data-r]');if(r)openR(r.dataset.r);
 });
 
-/* الطرق */
-const opts=Object.keys(R).filter(k=>IDX[k]).map(k=>'<option value="'+k+'">'+esc(R[k].n)+'</option>').join('');
-$('pa').innerHTML=opts;$('pb').innerHTML=opts;$('pa').value='muawiya';$('pb').value='ali_ib';
-function paths(){
- const A=$('pa').value,B=$('pb').value,res=[];
- const go=(cur,path)=>{if(path.length>8)return;if(cur===A&&path.length>1){res.push(path.slice());return}EDGES.filter(e=>e[0]===cur).forEach(e=>{if(!path.includes(e[1])){path.push(e[1]);go(e[1],path);path.pop()}})};
- go(B,[B]);
- const m=new Map();res.forEach(p=>{const k=p.join('>');m.set(k,p)});
- const list=[...m.values()];
- $('pout').innerHTML=list.length?'<p class="lab">'+list.length+' طريق في المادة الحالية.</p>'+list.map(p=>{const hs=H.filter(h=>{const ss=parse(h.isn).seqs.map(q=>q.map(x=>x.id).join('>'));return ss.some(s=>s.includes(p.join('>')))}).map(h=>h.n);return'<div class="card"><div class="path">'+p.map(k=>esc(R[k].n)).join('<span class="a">عن</span>')+'</div><div class="lab">عدد الأسانيد: '+hs.length+' (ح'+hs.join('، ح')+') · الوسائط: '+(p.length-2)+'</div></div>'}).join(''):'<p class="lab">لا طريق بينهما في المادة الحالية. الأعلى يُختار ممن هو أقدم طبقة.</p>';
-}
-$('pa').onchange=$('pb').onchange=paths;$('sw').onclick=()=>{const a=$('pa').value;$('pa').value=$('pb').value;$('pb').value=a;paths()};
+/* الطرق (turuq2، 2026-12-13): من كل الأسانيد المحمّلة لا من العينة القديمة.
+ السلسلة في البيانات من الأدنى إلى الأعلى (الراوي ثم شيخه). الكافي والتهذيب والاستبصار على القراءة المختارة لكل سند،
+ والفقيه بطريق المشيخة موصولًا بالسند (إلا «روي عن» إذا لم تُختر قراءتها). الراوي غير المميَّز يدخل وسيطًا باسمه ولا يُختار طرفًا. */
+const TQ={ch:null,cnt:null,A:null,B:null,L:null,d0:0};
+const TQW={k:'الكافي',th:'التهذيب',is:'الاستبصار',fq:'الفقيه'};
+const tqNm=k=>k[0]==='p'?KF.D.P[+k.slice(1)].n.split(':')[0]:k[0]==='q'?FQ.D.P2[+k.slice(1)].n:k.slice(1);
+const tqFull=k=>k[0]==='p'?KF.D.P[+k.slice(1)].n:k[0]==='q'?FQ.D.P2[+k.slice(1)].n:k.slice(1);
+const tqFK=nd=>fqRes(nd)?(typeof nd[2]==='number'?'p'+nd[2]:'q'+String(nd[2]).slice(1)):'r'+norm(nd[0]);
+const tqNum=n=>String(n);
+const tqCnt=(n,one,two,pl,acc,sg)=>{if(n===1)return one;if(n===2)return two;const r=n%100;return tqNum(n)+' '+(n<=10||(r>=3&&r<=10)?pl:(n>10&&r<=2)?sg:acc)};
+const tqSanad=n=>tqCnt(n,'سند واحد','سندين','أسانيد','سندًا','سند');
+const tqVia=n=>['بلا واسطة','بواسطة واحدة','بواسطتين','بثلاث وسائط','بأربع وسائط','بخمس وسائط','بست وسائط'][n]||n+' وسائط';
+function tqBuild(){if(TQ.ch)return;const ch=[],cnt={};
+ const put=(css,src)=>{const S=new Set();css.forEach(ks=>{ch.push([ks,src]);ks.forEach(k=>{if(k[0]!=='r')S.add(k)})});S.forEach(k=>cnt[k]=(cnt[k]||0)+1)};
+ KF.D.B.forEach((bk,bi)=>bk.b.forEach((bb,ji)=>bb[1].forEach((h,hi)=>{const cs=kChains(h,bi,ji,hi);if(cs&&cs.length)put(cs.map(c=>c.map(itsK)),(bk.w||'k')+'_'+bi+'_'+ji+'_'+hi)})));
+ if(FQ.D)FQ.D.B.forEach((bk,bi)=>bk.b.forEach((bb,ji)=>bb[1].forEach((h,hi)=>{const own=(h.c||[]).map(c=>c.map(tqFK));if(!own.length)return;let css=own;
+  if(h.m&&!h.ma&&!(h.rd&&!fqRdOn(h))){const pre=[].concat(...h.m.map(i=>FQ.D.MI[i]?fqTq(FQ.D.MI[i]):[])).map(p=>p.map(tqFK));if(pre.length){css=[];pre.forEach(p=>own.forEach(o=>css.push(p.concat(o))))}}
+  put(css,'fq_'+bi+'_'+ji+'_'+hi)})));
+ TQ.ch=ch;TQ.cnt=cnt;TQ.keys=Object.keys(cnt).map(k=>[k,norm(tqFull(k)),cnt[k]]).sort((a,b)=>b[2]-a[2])}
+function tqFind(A,B){const m=new Map();
+ TQ.ch.forEach(([ks,src])=>{for(let i=0;i<ks.length;i++){if(ks[i]!==B)continue;
+  for(let j=i+1;j<ks.length&&j<=i+7;j++){if(ks[j]===B)break;if(ks[j]===A){const p=ks.slice(i,j+1);const key=p.join('>');let e=m.get(key);if(!e)m.set(key,e={p,hs:new Set()});e.hs.add(src);break}}}});
+ return[...m.values()].sort((a,b)=>b.hs.size-a.hs.size||a.p.length-b.p.length)}
+function tqSrc(src){const[w,bi,ji,hi]=src.split('_');if(w==='fq'){const bk=FQ.D.B[+bi];return fqRef(bk,bk.b[+ji][1][+hi])}const bk=KF.D.B[+bi];return kRef(bk,bk.b[+ji][1][+hi])}
+function tqBy(hs){const c={};hs.forEach(s=>{const w=s.split('_')[0];c[w]=(c[w]||0)+1});return['k','th','is','fq'].filter(w=>c[w]).map(w=>TQW[w]+' '+tqNum(c[w])).join('، ')}
+function tqRefs(L,n){const o=['k','th','is','fq'].map(w=>L.filter(s=>s.startsWith(w+'_'))).flat();
+ return o.slice(0,n).map(s=>'<button class="kw" data-tg="'+s+'">'+esc(tqSrc(s))+'</button>').join('')+(o.length>n?'<button class="btn g" data-tqm="'+n+'">عرض المزيد ('+tqNum(o.length-n)+' باقية)</button>':'')}
+function paths(){const out=$('pout');out.innerHTML='<p class="lab">جارٍ تحميل أسانيد الكتب…</p>';
+ kLoad().then(()=>fqLoad().catch(()=>null)).then(()=>{tqBuild();
+  if(!TQ.d0){TQ.d0=1;const f=n=>{const x=TQ.keys.find(y=>y[1].startsWith(norm(n)));return x&&x[0]};TQ.A=TQ.A||f('إبراهيم بن هاشم');TQ.B=TQ.B||f('علي بن إبراهيم بن هاشم')}
+  if(TQ.A&&!$('tqa').value)$('tqa').value=tqNm(TQ.A);if(TQ.B&&!$('tqb').value)$('tqb').value=tqNm(TQ.B);
+  const A=TQ.A,B=TQ.B;if(!A||!B){out.innerHTML='<p class="lab">اختر الراويين من القائمة التي تظهر عند الكتابة.</p>';return}
+  if(A===B){out.innerHTML='<p class="lab">اختر راويين مختلفين.</p>';return}
+  const L=TQ.L=tqFind(A,B);
+  if(!L.length){const R2=tqFind(B,A);const n=new Set(R2.flatMap(e=>[...e.hs])).size;
+   out.innerHTML='<p class="lab">لا يروي «'+esc(tqNm(B))+'» عن «'+esc(tqNm(A))+'» في أسانيد الكتب المحمّلة'+(TQ.cnt[A]&&TQ.cnt[B]?'':'، وأحدهما لا يقع فيها مميَّزًا')+'.</p>'+(n?'<p>لكن العكس وارد: «'+esc(tqNm(A))+'» عن «'+esc(tqNm(B))+'» في '+tqSanad(n)+'. <button class="btn g" id="tqrev">اقلب الاتجاه</button></p>':'');return}
+  const all=new Set(L.flatMap(e=>[...e.hs]));
+  out.innerHTML='<p class="lab">'+tqCnt(L.length,'طريق واحد','طريقان','طرق','طريقًا','طريق')+' بين الراويين، في '+tqSanad(all.size)+' ('+tqBy(all)+'). الطرق مرتّبة بعدد أسانيدها، ويُقرأ كل طريق من الأدنى إلى الأعلى.</p>'+
+   L.map((e,x)=>{const nv=e.p.length-2;return'<div class="card"><div class="path">'+e.p.map(k=>esc(tqNm(k))+(k[0]==='r'?' <small class="lab">(غير مميَّز)</small>':'')).join('<span class="a">عن</span>')+'</div>'+
+    '<div class="tqv"><b>'+tqVia(nv)+'</b>'+(nv?' ('+e.p.slice(1,-1).map(k=>esc(tqNm(k))).join('، ')+')':'')+'. ورد في '+tqSanad(e.hs.size)+': '+tqBy(e.hs)+'.</div>'+
+    '<details data-tqx="'+x+'"><summary class="lab">اعرض الأحاديث وافتحها</summary><div class="tqh"></div></details></div>'}).join('')+
+   '<p class="lab">يُحسب السند مرة واحدة في الطريق وإن تكرر فيه. والراوي محسوب على تمييزه في التطبيق (المقرر والآلي والقرائن)، فما لم يُميَّز لا يدخل في العدّ. وفي الفقيه يوصل السند بطريق الصدوق في المشيخة.</p>'})}
+function tqSug(inp,box){const q=inp.dataset.f?'':norm(inp.value);if(!TQ.keys){box.innerHTML='';return}
+ box.innerHTML=(q.length<2?'<small class="lab">أكثر الرواة ورودًا. اكتب حرفين أو أكثر للبحث في كل الرواة ('+TQ.keys.length+').</small>':'')+TQ.keys.filter(x=>q.length<2||x[1].includes(q)).slice(0,40).map(x=>'<button data-tqk="'+x[0]+'">'+esc(tqNm(x[0]))+(tqFull(x[0])!==tqNm(x[0])?' <small>'+esc(tqFull(x[0]).split(':').slice(1).join(':'))+'</small>':'')+' <small>('+tqSanad(x[2])+')</small></button>').join('')+(q.length>=2&&!TQ.keys.some(x=>x[1].includes(q))?'<small class="lab">لا راوي مميَّز بهذا الاسم في الأسانيد.</small>':'')}
+['a','b'].forEach(s=>{const inp=$('tq'+s),box=$('tq'+s+'s');
+ inp.oninput=e=>{if(e)delete inp.dataset.f;if(!TQ.keys)kLoad().then(()=>fqLoad().catch(()=>null)).then(()=>{tqBuild();tqSug(inp,box)});else tqSug(inp,box)};
+ inp.onfocus=()=>{inp.select();inp.dataset.f='1';inp.oninput()};
+ inp.onblur=()=>setTimeout(()=>box.innerHTML='',250);
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-tqk]');if(!b)return;TQ[s.toUpperCase()]=b.dataset.tqk;inp.value=tqNm(b.dataset.tqk);box.innerHTML='';paths()})});
+$('sw').onclick=()=>{[TQ.A,TQ.B]=[TQ.B,TQ.A];const a=$('tqa').value;$('tqa').value=$('tqb').value;$('tqb').value=a;paths()};
+$('pout').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||d.dataset.tqx==null||!d.open)return;const box=d.querySelector('.tqh');if(!box.innerHTML)box.innerHTML=tqRefs([...TQ.L[+d.dataset.tqx].hs],150)},true);
+$('pout').addEventListener('click',e=>{const t=e.target;if(t.id==='tqrev')return $('sw').onclick();
+ const m=t.closest('[data-tqm]');if(m){const box=m.closest('.tqh'),d=m.closest('details');box.innerHTML=tqRefs([...TQ.L[+d.dataset.tqx].hs],+m.dataset.tqm+300);return}
+ const g=t.closest('[data-tg]');if(g){const[w,bi,ji,hi]=g.dataset.tg.split('_');if(w==='fq')return fqGo(+bi,+ji,+hi);return kGo(+bi,+ji,+hi)}});
 
 /* البحث */
 function hl(text,q){let nt='',map=[];for(let i=0;i<text.length;i++){const c=/[\u064B-\u0652\u0670\u0640]/.test(text[i])?'':text[i].replace(/[أإآ]/,'ا').replace('ى','ي').replace('ة','ه');if(c.length){nt+=c;map.push(i)}}
@@ -1119,7 +1164,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='a3b46afdde';
+var APPV='f83f4819f2';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
