@@ -733,12 +733,12 @@ const itsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}c
 const itsPut=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const itsK=nd=>kRes(nd)?'p'+nd[2]:'r'+norm(nd[0]);
 const itsNm=k=>k[0]==='p'?KF.D.P[+k.slice(1)].n.split(':')[0]:k.slice(1);
-function itsBuild(){const d={},m={};
+function itsBuild(){/*itsfix1*/const d={},m={},mw={};
  KF.D.B.forEach((bk,bi)=>bk.b.forEach((bb,ji)=>bb[1].forEach((h,hi)=>{const cs=kChains(h,bi,ji,hi);if(!cs)return;
   cs.forEach(ch=>{const ks=ch.map(itsK);
-   for(let i=0;i<ks.length-1;i++){const p=ks[i]+'|'+ks[i+1];const x=d[p]||(d[p]=[0,[]]);x[0]++;if(x[1].length<60)x[1].push([bi,ji,hi])}
-   for(let i=0;i<ks.length-2;i++){const p=ks[i]+'|'+ks[i+2];const x=m[p]||(m[p]={});x[ks[i+1]]=(x[ks[i+1]]||0)+1}})})));
- ITS={d,m};return ITS}
+   for(let i=0;i<ks.length-1;i++){const p=ks[i]+'|'+ks[i+1];const x=d[p]||(d[p]=[0,[],{}]);x[0]++;const w=bk.w||'k';x[2][w]=(x[2][w]||0)+1;if(x[1].length<60)x[1].push([bi,ji,hi])}
+   for(let i=0;i<ks.length-2;i++){const p=ks[i]+'|'+ks[i+2];const x=m[p]||(m[p]={});x[ks[i+1]]=(x[ks[i+1]]||0)+1;const y=mw[p]||(mw[p]={}),w=bk.w||'k';y[w]=(y[w]||0)+1}})})));
+ ITS={d,m,mw};return ITS}
 /* الطبقات المنسوبة: من البيانات (TBQ.d[kid]) ومما أدخله المستخدم (tbq_u_v1) */
 function tbqOf(id){const a=(TBQ.d[id]||[]).map(x=>({s:TBQ.s[x[0]]||[x[0],''],t:x[1],q:x[2]||'',pg:x[3],c:x[4]||'',l:x[5]||'',st:x[6]||'',nt:x[7]||'',gl:x[8]||'',auto:1}));
  const u=itsGet('tbq_u_v1',{})[id]||[];return a.concat(u.map((x,i)=>({s:[x[0],''],t:+x[1],q:x[2]||'',cite:x[3]||'',u:i})))}
@@ -750,15 +750,20 @@ function tbqHTML(id){const L=tbqOf(id);
  (L.length?L.map(x=>'<div class="q"><b>'+esc(tbqLab(x))+'</b> عند '+esc(x.s[0])+(x.c?'<div class="lab">'+(x.c[0]==='«'?esc(x.c):'«…'+esc(x.c)+'»')+'</div>':'')+(x.gl?'<div class="lab" style="color:#0b4f4a"><b>فهمنا:</b> '+esc(x.gl)+'</div>':'')+'<cite>'+(x.auto?esc(x.s[1])+'، '+(typeof x.pg==='string'?x.pg:'ص'+x.pg)+' · '+esc(tbqSt(x)):esc(x.cite||'بلا مصدر')+' · أدخلتَه أنت <button class="kw" data-tbdel="'+esc(id)+'|'+x.u+'">حذف</button>')+'</cite></div>').join(''):'<p class="lab">لا طبقة منصوصة له في المصادر المدخلة بعد.</p>')+
  '<details class="card"><summary class="lab">أضف طبقة نصّ عليها عالم</summary><div class="row" style="margin-top:8px"><select id="tbs" style="flex:1 1 9em"><option value="">اختر العالم…</option><option>السيد البروجردي</option><option>السيد غيث شبر</option><option value="__o">آخر (اكتب اسمه)</option></select><input id="tbso" placeholder="اسم العالم" style="flex:1 1 9em;display:none"><select id="tbt">'+TBN.map((n,i)=>i?'<option value="'+i+'">'+n+'</option>':'').join('')+'</select><select id="tbqq"><option value="">—</option><option>كبار</option><option>أواسط</option><option>صغار</option></select></div><div class="row" style="margin-top:8px"><input id="tbc" placeholder="المصدر: الكتاب والجزء والصفحة" style="flex:1 1 14em"><button class="btn" data-tbadd="'+esc(id)+'">حفظ</button></div></details>'}
 /* اقتراح وصف الحلقة من القرائن، وتنبيه الطبقات */
-function itsInfo(ka,kb){return typeof shqInfo==='function'?shqInfo(_itsInfo0(ka,kb),ka,kb,{itsNm,kid,TBQ}):_itsInfo0(ka,kb)}function _itsInfo0(ka,kb){if(!ITS)itsBuild();const p=ka+'|'+kb,D=ITS.d[p]||[0,[]],M=ITS.m[p]||{};
+function itsInfo(ka,kb){return typeof shqInfo==='function'?shqInfo(_itsInfo0(ka,kb),ka,kb,{itsNm,kid,TBQ}):_itsInfo0(ka,kb)}function _itsInfo0(ka,kb){if(!ITS)itsBuild();const p=ka+'|'+kb,D=ITS.d[p]||[0,[],{}],M=ITS.m[p]||{},MW=ITS.mw[p]||{};
  const via=Object.entries(M).sort((a,b)=>b[1]-a[1]),mc=via.reduce((s,x)=>s+x[1],0);
  const al=[];if(ka[0]==='p'&&kb[0]==='p'){const A=tbqOf(kid(+ka.slice(1))),B=tbqOf(kid(+kb.slice(1)));
-  A.filter(a=>!a.l).forEach(a=>B.filter(b=>b.s[0]===a.s[0]&&!b.l).forEach(b=>{const df=a.t-b.t;if(df>=3)al.push([1,'عند '+a.s[0]+': الراوي من '+TBN[a.t]+' وشيخه من '+TBN[b.t]+'، فبينهما '+df+' طبقات؛ قد يكون في السند سقط']);else if(df===2)al.push([0,'عند '+a.s[0]+': الراوي من '+TBN[a.t]+' وشيخه من '+TBN[b.t]+'؛ فرق طبقتين يقع كثيرًا مع المعمّرين، فيُنظر']);else if(df<=-2)al.push([1,'عند '+a.s[0]+': الراوي ('+TBN[a.t]+') أقدم طبقة من شيخه ('+TBN[b.t]+')؛ قد يكون في الاسم تصحيف أو قلب'])}))}
+  const G={};A.filter(a=>!a.l).forEach(a=>B.filter(b=>b.s[0]===a.s[0]&&!b.l).forEach(b=>{const g=G[a.s[0]]||(G[a.s[0]]={A:new Set,B:new Set,df:[]});g.A.add(a.t);g.B.add(b.t);g.df.push(a.t-b.t)}));
+  const lst=S=>[...S].sort((x,y)=>x-y).map(t=>TBN[t]).join(' أو ');
+  for(const sc in G){const g=G[sc],mx=Math.max(...g.df),mn=Math.min(...g.df),ml=g.A.size>1||g.B.size>1?' (يختلف قوله بين كتبه)':'',h='عند '+sc+ml+': الراوي من '+lst(g.A)+' وشيخه من '+lst(g.B);
+   if(mx>=3)al.push([1,h+'، فبينهما '+(g.df.every(d=>d===mx)?'':'إلى ')+mx+' طبقات؛ قد يكون في السند سقط']);else if(mx===2)al.push([0,h+'؛ فرق طبقتين يقع كثيرًا مع المعمّرين، فيُنظر']);
+   if(mn<=-2)al.push([1,h+'، والراوي أقدم طبقة من شيخه؛ قد يكون في الاسم تصحيف أو قلب'])}}
  let s,lab;if(D[0]>=3){s=1;lab='متصل ظاهرًا: تكرّرت الرواية مباشرة '+D[0]+' مرة'}
  else if(mc>=10&&mc>=5*D[0]){s=2;lab='يحتاج نظرًا: المباشر '+D[0]+'، والغالب بواسطة «'+itsNm(via[0][0])+'»'}
- else{s=D[0]>=2?1:2;lab=D[0]>=2?'متصل ظاهرًا: تكرّرت الرواية مباشرة مرتين':'نادر: لم تتكرر الرواية المباشرة في الكافي'}
- if(al.some(x=>x[0])&&s<2)s=2;return{p,D,via,mc,al,s,lab}}
+ else{s=D[0]>=2?1:2;lab=D[0]>=2?'متصل ظاهرًا: تكرّرت الرواية مباشرة مرتين':'نادر: لم تتكرر الرواية المباشرة في الكتب المدخلة'}
+ if(al.some(x=>x[0])&&s<2)s=2;return{p,D,via,mc,MW,al,s,lab}}
 const itsDec=()=>itsGet('its_v1',{});
+const itsBk=o=>'<p class="lab" style="margin:2px 0 6px">'+[['k','الكافي'],['th','التهذيب'],['is','الاستبصار']].map(([w,n])=>n+' '+(o&&o[w]||0)).join('، ')+'</p>';
 function lkHTML(a,b){const ka=itsK(a),kb=itsK(b),I=itsInfo(ka,kb),u=itsDec()[I.p];const s=u&&u.d==='s'?3:u&&u.d==='m'?4:I.s;
  return'<div class="lkw"><button class="lkb s'+s+'" data-lk="'+esc(I.p)+'" title="'+esc(I.lab)+'">'+(s===3?'سقط بقرارك':s===4?'متصل بقرارك':(I.s===2?'⚑ ':'')+'مباشرة '+I.D[0])+'</button></div>'}
 function lkCard(p){return typeof shqCard==='function'?shqCard(_lkCard0(p),p,itsInfo,esc):_lkCard0(p)}function _lkCard0(p){const [ka,kb]=p.split('|'),I=itsInfo(ka,kb),u=itsDec()[p]||{};
@@ -766,9 +771,9 @@ function lkCard(p){return typeof shqCard==='function'?shqCard(_lkCard0(p),p,itsI
  return'<div class="lkp card"><b>«'+nm(ka)+'» عن «'+nm(kb)+'»</b>'+
  '<div class="lab" style="margin-top:4px">اقتراح من القرائن، لا حكم: '+esc(I.lab)+'</div>'+
  (I.al.length?'<ul class="warn">'+I.al.map(x=>'<li'+(x[0]?'':' class="lab"')+'>'+esc(x[1])+'</li>').join('')+'</ul>':'')+
- '<h3>الرواية المباشرة في الكافي: '+I.D[0]+'</h3>'+(I.D[1].length?'<div>'+I.D[1].slice(0,30).map(([bi,ji,hi])=>'<button class="kw" data-kg="'+bi+'_'+ji+'_'+hi+'">'+esc(kRef(KF.D.B[bi],KF.D.B[bi].b[ji][1][hi]).replace('الكافي، ',''))+'</button>').join(' ')+(I.D[1].length>30||I.D[0]>I.D[1].length?' <span class="lab">…</span>':'')+'</div>':'')+
- '<h3>الرواية بواسطة واحدة: '+I.mc+'</h3>'+(I.via.length?'<div>'+I.via.slice(0,6).map(([k,c])=>'<span class="kw">'+esc(itsNm(k))+' ('+c+')</span>').join(' ')+'</div>':'<p class="lab">لم يرو عنه بواسطة في الكافي.</p>')+
- '<p class="lab">العدّ على أسانيد الكافي في هذا البرنامج بالقراءة المختارة، وبالتعيين المقرر أو المرجّح أو الآلي؛ والأسماء غير المميَّزة تُعدّ بلفظها.</p>'+
+ '<h3>الرواية المباشرة: '+I.D[0]+'</h3>'+itsBk(I.D[2])+(I.D[1].length?'<div>'+I.D[1].slice(0,30).map(([bi,ji,hi])=>'<button class="kw" data-kg="'+bi+'_'+ji+'_'+hi+'">'+esc(kRef(KF.D.B[bi],KF.D.B[bi].b[ji][1][hi]).replace('الكافي، ',''))+'</button>').join(' ')+(I.D[1].length>30||I.D[0]>I.D[1].length?' <span class="lab">…</span>':'')+'</div>':'')+
+ '<h3>الرواية بواسطة واحدة: '+I.mc+'</h3>'+itsBk(I.MW)+(I.via.length?'<div>'+I.via.slice(0,6).map(([k,c])=>'<span class="kw">'+esc(itsNm(k))+' ('+c+')</span>').join(' ')+'</div>':'<p class="lab">لم يرو عنه بواسطة في الكتب المدخلة.</p>')+
+ '<p class="lab">العدّ على أسانيد الكافي والتهذيب والاستبصار في هذا البرنامج بالقراءة المختارة، وبالتعيين المقرر أو المرجّح أو الآلي؛ والأسماء غير المميَّزة تُعدّ بلفظها.</p>'+
  '<div class="krd"><span class="lab">قرارك في هذه الحلقة: </span>'+[['','لم أقرر'],['m','متصل'],['s','سقط واسطة']].map(([v,l])=>'<button class="chip'+((u.d||'')===v?' on':'')+'" data-lkd="'+esc(p)+'" data-v="'+v+'">'+l+'</button>').join('')+
  '<textarea data-lkn="'+esc(p)+'" placeholder="قرينتك ومصدرها" style="margin-top:6px;min-height:3em">'+esc(u.n||'')+'</textarea><div class="lab">قرار «سقط واسطة» يجعل وصف كل سند فيه هذه الحلقة: ضعيف بالإرسال.</div></div></div>'}
 function itsSaqt(h,bi,ji,hi){const U=itsDec(),cs=kChains(h,bi,ji,hi)||[],o=[];
@@ -1114,7 +1119,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='ab7729e7e9';
+var APPV='a5281804bd';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
