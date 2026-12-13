@@ -1067,7 +1067,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='3e88512f37';
+var APPV='611cf1f8f7';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
@@ -1171,12 +1171,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <style id="bkstyle-css">
 #books.bkg{gap:10px;margin-bottom:12px}
-#books .bkr{--g:var(--pri);align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--g);border-radius:12px;background:linear-gradient(to left,color-mix(in srgb,var(--g) 9%,var(--bg)),var(--bg) 70%)}
+#books .bkr{--g:var(--pri);flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--g);border-radius:12px;background:linear-gradient(to left,color-mix(in srgb,var(--g) 9%,var(--bg)),var(--bg) 70%)}
 #books .bkr[data-g=riwaya]{--g:light-dark(#0e4d4a,#6cc1b8)}
 #books .bkr[data-g=rijal]{--g:light-dark(#8a5a12,#e0b25c)}
 #books .bkr[data-g=diraya]{--g:light-dark(#4b3a8f,#a898e8)}
 #books .bkr[data-g=other]{--g:var(--mut)}
-#books .bkl{display:flex;align-items:center;gap:6px;min-width:4.4em;padding-top:8px;color:var(--g)}
+#books .bkl{display:flex;align-items:center;gap:6px;padding:0;color:var(--g)}
 #books .bkl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g);flex:none}
 #books .bkr .chip:not(.on){background:var(--bg)}
 </style>
