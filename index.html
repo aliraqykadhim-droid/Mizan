@@ -1221,7 +1221,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='9601def982';
+var APPV='6f30d1c867';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
@@ -1313,12 +1313,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #books a.chip{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 </style>
 <script id="bkgrp">
-/* ===== مجموعات المكتبة: روايات، رجال، دراية (طلب المستخدم 2026-12-12) =====
+/* ===== مجموعات المكتبة: كتب الحديث، كتب الرجال، دراية (طلب المستخدم 2026-12-12) =====
    الكتاب الجديد يُضاف مفتاحه (data-b) إلى مجموعته هنا؛ وما لم يُذكر يظهر في «أخرى» حتى يُصنَّف.
    المجموعة التي لا كتاب فيها لا تظهر (الدراية الآن). وأقسام التطبيق كالاصطلاحات ليست كتبًا فلا توضع هنا. */
 (function(){const bx=document.getElementById('books');if(!bx||bx.dataset.grp)return;bx.dataset.grp='1';
- const G=[['روايات',['kafi','faqih','tah','ist']],
-  ['رجال',['nj','tu','fh','ks','bq','gh','kh','alf','qb']],
+ const G=[['كتب الحديث',['kafi','faqih','tah','ist']],
+  ['كتب الرجال',['nj','tu','fh','ks','bq','gh','kh','alf','qb']],
   ['دراية',[]]];
  const all=[...bx.querySelectorAll('[data-b]')],used=new Set(),rows=[];
  const row=(t,els,extra)=>{const r=document.createElement('div');r.className='bkr';
@@ -1341,7 +1341,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #books .bkr .chip:not(.on){background:var(--bg)}
 </style>
 <script id="bkstyle">
-(function(){const M={'روايات':'riwaya','رجال':'rijal','دراية':'diraya','أخرى':'other'};
+(function(){const M={'كتب الحديث':'riwaya','كتب الرجال':'rijal','دراية':'diraya','أخرى':'other'};
  const go=()=>document.querySelectorAll('#books .bkr').forEach(r=>{const l=r.querySelector('.bkl');if(l&&!r.dataset.g)r.dataset.g=M[l.textContent.trim()]||'other'});
  go();const b=document.getElementById('books');if(b)new MutationObserver(go).observe(b,{childList:true});})();
 </script>
@@ -1406,7 +1406,7 @@ header.top #pwa-btn{align-self:center}
 </ul>
 <h4>دليل الاستعمال</h4>
 <details><summary>المكتبة</summary><div>
-<p>اختر الكتاب من مجموعاته (روايات، رجال، دراية)، ثم تنقّل فيه: الجزء ثم الكتاب ثم الباب ثم الحديث، أو المدخل في كتب الرجال. والصفحة المذكورة هي صفحة المطبوع ما لم يُنصّ على غير ذلك.</p>
+<p>اختر الكتاب من مجموعاته (كتب الحديث، كتب الرجال، دراية)، ثم تنقّل فيه: الجزء ثم الكتاب ثم الباب ثم الحديث، أو المدخل في كتب الرجال. والصفحة المذكورة هي صفحة المطبوع ما لم يُنصّ على غير ذلك.</p>
 <p>في الحديث: اضغط على أي راوٍ في السند لتفتح ترجمته وملفه. وفي بعض الكتب خانة بحث داخل الكتاب، ومعها «خيارات البحث».</p>
 </div></details>
 <details><summary>السند</summary><div>
