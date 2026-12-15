@@ -91,7 +91,6 @@ details.shr{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}det
 </style>
 <header class="top"><h1>ميزان الرجال والدراية</h1><small>نموذج أولي</small></header>
 <main>
-<p class="note">في التطبيق نصوص رجال النجاشي ورجال الطوسي وكتاب الضعفاء لابن الغضائري، ومعها في نسخة تجريبية: فهرست الطوسي ورجال الكشي ورجال البرقي (تقسيمها آلي ويحتاج إلى مراجعة). والكافي كاملًا (طبعة الغفاري) بأسانيده مقطّعة ورواتها مربوطين بتراجمهم في الأصول ومعجم الخوئي؛ وحيث خالف التقطيعُ الشبيريَّ في «توضيح الأسناد المشكلة» حُفظت القراءتان واختيار الشبيري هو المختار، ولك تغييره. التعيين الآلي معلَّم ويحتاج إلى مراجعة.</p>
 
 <section data-v="maktaba">
 <div class="flt" id="books"><button class="chip on" data-b="kafi">الكافي</button><button class="chip" data-b="faqih">من لا يحضره الفقيه</button><button class="chip" data-b="tah">التهذيب</button><button class="chip" data-b="ist">الاستبصار</button><button class="chip" data-b="nj">رجال النجاشي</button><button class="chip" data-b="tu">رجال الطوسي</button><button class="chip" data-b="gh">ابن الغضائري</button><button class="chip" data-b="fh">فهرست الطوسي</button><button class="chip" data-b="ks">رجال الكشي</button><button class="chip" data-b="bq">رجال البرقي</button><button class="chip" data-b="kh">معجم رجال الحديث</button><button class="chip" data-b="alf">الألف رجل</button><button class="chip" data-b="qb">قبسات من علم الرجال</button></div>
@@ -1222,7 +1221,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='e41baa23fd';
+var APPV='9601def982';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
@@ -1374,5 +1373,89 @@ function shqCard(h,p,itsInfo,esc){const [ka,kb]=p.split('|'),I=itsInfo(ka,kb);if
   '<p class="lab">قرينة منسوبة إلى قائلها، لا حكم؛ والقرار لك.</p>';
  const k=h.indexOf('<h3>الرواية المباشرة');return k<0?h+box:h.slice(0,k)+box+h.slice(k)}
 </script>
+<!-- about1 -->
+<style id="about-css">
+#about-btn{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:34px;height:34px;min-width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;align-self:center}
+#about-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+header.top #pwa-btn{align-self:center}
+#about-dlg{border:1px solid var(--line);border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;max-height:88vh;background:var(--bg);color:inherit;font-family:"IBM Plex Sans Arabic",sans-serif}
+#about-dlg::backdrop{background:rgba(0,0,0,.4)}
+#about-dlg .ab-in{padding:18px 18px 8px;overflow:auto;max-height:calc(88vh - 64px)}
+#about-dlg .ab-in:focus{outline:none}
+#about-dlg h3{margin:0 0 6px;font:700 24px/1.3 Amiri,serif;color:var(--pri)}
+#about-dlg h4{margin:16px 0 6px;font-size:16px;color:var(--pri)}
+#about-dlg p,#about-dlg li{font-size:15px;line-height:1.85;margin:0 0 6px}
+#about-dlg ul{margin:0 0 6px;padding-inline-start:20px}
+#about-dlg details{border-top:1px solid var(--line)}
+#about-dlg details summary{cursor:pointer;font-weight:700;padding:10px 2px;min-height:44px;display:flex;align-items:center}
+#about-dlg details[open] summary{color:var(--pri)}
+#about-dlg details>div{padding:0 2px 8px}
+#about-dlg .ab-ft{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 18px;border-top:1px solid var(--line)}
+#about-dlg .ab-v{font-size:13px;color:var(--mut)}
+#about-dlg a.ab-go{color:var(--pri);font-weight:700}
+</style>
+<dialog id="about-dlg" aria-labelledby="about-h"><div class="ab-in">
+<h3 id="about-h">عن التطبيق</h3>
+<p>«ميزان الرجال والدراية» تطبيق في علم الرجال والأسانيد، يعمل دون إنترنت بعد فتحه أول مرة.</p>
+<h4>ما في التطبيق</h4>
+<ul>
+<li>نصوص رجال النجاشي ورجال الطوسي وكتاب الضعفاء لابن الغضائري، ومعها في نسخة تجريبية: فهرست الطوسي ورجال الكشي ورجال البرقي (تقسيمها آلي ويحتاج إلى مراجعة). ومعها معجم رجال الحديث للخوئي، و«الألف رجل»، و«قبسات من علم الرجال».</li>
+<li>الكافي كاملًا (طبعة الغفاري) بأسانيده مقطّعة ورواتها مربوطين بتراجمهم في الأصول ومعجم الخوئي. وحيث خالف التقطيعُ الشبيريَّ في «توضيح الأسناد المشكلة» حُفظت القراءتان، واختيار الشبيري هو المختار، ولك تغييره.</li>
+<li>ومعه من لا يحضره الفقيه والتهذيب والاستبصار، بأسانيدها مربوطة كذلك.</li>
+<li>التعيين الآلي معلَّم ويحتاج إلى مراجعة.</li>
+</ul>
+<h4>دليل الاستعمال</h4>
+<details><summary>المكتبة</summary><div>
+<p>اختر الكتاب من مجموعاته (روايات، رجال، دراية)، ثم تنقّل فيه: الجزء ثم الكتاب ثم الباب ثم الحديث، أو المدخل في كتب الرجال. والصفحة المذكورة هي صفحة المطبوع ما لم يُنصّ على غير ذلك.</p>
+<p>في الحديث: اضغط على أي راوٍ في السند لتفتح ترجمته وملفه. وفي بعض الكتب خانة بحث داخل الكتاب، ومعها «خيارات البحث».</p>
+</div></details>
+<details><summary>السند</summary><div>
+<p>الصق سندًا، أو افتح حديثًا من المكتبة، فيُقطَّع السند ويظهر «وصف السند» ورجاله من الأعلى نزولًا إلى المعصوم، مع مذهب كل راوٍ ووثاقته.</p>
+<p>إذا كان الراوي مشتركًا فغيّر الاختيار، فيُعاد الحكم. ولكل حلقة «بطاقة الاتصال»: فيها القرائن على رواية الراوي عمّن فوقه أو احتمال السقط، والطبقة منسوبة إلى قائلها. وهي تنبيه لا حكم، والقرار لك ويُحفظ.</p>
+</div></details>
+<details><summary>الاصطلاحات</summary><div>
+<p>«جدول أوصاف الأسانيد»: منه يُحسب وصف كل سند (صحيح، حسن، موثّق، قوي، ضعيف)، وتحت كل وصف تعريفه بنصه ومصدره. رتّب الأوصاف أو عدّل أصنافها، فيتغيّر وصف الأسانيد في التطبيق كله فورًا.</p>
+<p>وفيها «الصحيح الأعلائي» ومباني الأعلام، لترى وصف السند على مبنى كل عالم.</p>
+</div></details>
+<details><summary>الرواة</summary><div>
+<p>قائمة رواة الأسانيد، مع التصفية بالحكم (ثقة، ممدوح، مختلف فيه، ضعيف أو مجهول)، وعدد أسانيد كل راوٍ.</p>
+<p>ملف الراوي فيه تبويبات: «الأقوال» (أقوال الأعلام بنصها وصفحتها)، و«الطبقة»، و«المشايخ والتلاميذ»، و«الأسانيد»، و«تقييمي» تسجّل فيه حكمك.</p>
+</div></details>
+<details><summary>الطرق</summary><div>
+<p>اختر راويين، فتظهر كل الطرق بينهما في أسانيد الكافي والتهذيب والاستبصار والفقيه، مرتّبة بعدد أسانيدها، ومنها تفتح الأحاديث. وزر ⇄ يقلب الاتجاه، وتُرتَّب أسماء الرواة بكثرة الرواية أو بالحروف.</p>
+</div></details>
+<details><summary>البحث</summary><div>
+<p>بحث عام في الكتب والرواة، يتجاهل الحركات والهمزات.</p>
+</div></details>
+<details><summary>بياناتك والتثبيت</summary><div>
+<p>قراراتك (الاختيار في المشترك، والتقييم، وتعديل الجدول، وبطاقات الاتصال) تُحفظ على هذا الجهاز. فصدّر نسخة احتياطية بين حين وآخر من <a href="#" class="ab-go" id="about-data">بياناتي</a>، وخاصة قبل تغيير الجهاز، ثم استوردها في الجهاز الآخر.</p>
+<p>للتثبيت: «إضافة إلى الشاشة الرئيسية» من Safari في الآيباد أو Chrome في الأندرويد. وإذا صدرت نسخة أحدث ظهر شريط «افتح الأحدث»، وبياناتك باقية.</p>
+</div></details>
+</div>
+<div class="ab-ft"><span class="ab-v" id="about-v"></span><button class="btn g" type="button" id="about-cls">إغلاق</button></div>
+</dialog>
+<script id="about-js">
+(function(){
+var ABOUT_APPV='9601def982';
+function q(s){return document.querySelector(s)}
+function open(){var v=q('#about-v');try{if(ABOUT_APPV)v.textContent='الإصدار: '+ABOUT_APPV}catch(e){}
+ var d=q('#about-dlg');if(d&&!d.open){d.showModal();var s=d.querySelector('.ab-in');if(s)s.scrollTop=0}}
+function init(){
+ var top=q('header.top');if(!top||q('#about-btn'))return;
+ var b=document.createElement('button');b.id='about-btn';b.type='button';b.title='عن التطبيق ودليله';b.setAttribute('aria-label','عن التطبيق ودليله');
+ b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
+ var pb=q('#pwa-btn');if(pb)pb.insertAdjacentElement('afterend',b);else{b.style.marginInlineStart='auto';top.appendChild(b)}
+ b.onclick=open;
+ var d=q('#about-dlg');
+ q('#about-cls').onclick=function(){d.close()};
+ d.addEventListener('click',function(e){if(e.target===d)d.close()});
+ q('#about-data').onclick=function(e){e.preventDefault();d.close();var p=q('#pwa-btn');if(p)p.click()};
+ var seen='1';try{seen=localStorage.getItem('about_seen_v1')}catch(e){}
+ if(!seen){try{localStorage.setItem('about_seen_v1','1')}catch(e){}setTimeout(open,600)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0)});else setTimeout(init,0);
+})();
+</script>
+<!-- /about1 -->
 </body>
 </html>
