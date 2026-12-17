@@ -61,6 +61,7 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset
 <link rel="apple-touch-icon" href="icon180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon192.png">
+<style id="brmg-css">.br.mg{margin:2px 0;padding:8px}.br.mg>div{display:flex;flex-direction:column}.br.mg>div>.lkw:last-child{flex:1;align-items:center}.br.mg .br.mg{border-style:dotted}</style>
 </head>
 <body>
 <style>
@@ -882,9 +883,27 @@ function itsSaqt(h,bi,ji,hi){const U=itsDec(),cs=kChains(h,bi,ji,hi)||[],o=[];
  cs.forEach(ch=>{for(let i=0;i<ch.length-1;i++){const p=itsK(ch[i])+'|'+itsK(ch[i+1]);if(U[p]&&U[p].d==='s')o.push(itsNm(itsK(ch[i]))+' عن '+itsNm(itsK(ch[i+1])))}});return o}
 {const _kV=kV;kV=function(h,bi,ji,hi){const v=_kV(h,bi,ji,hi),s=itsSaqt(h,bi,ji,hi);if(!s.length)return v;
   return{lab:'ضعيف بالإرسال: قررتَ سقوط واسطة',cls:TC.daif,ex:['الحلقة: '+s.join('، ')+' (بقرارك في بطاقة الاتصال).','ولولا ذلك لكان الوصف: '+v.lab].concat(v.ex)}};
- kChainHTML=function(cs){if(!cs||!cs.length)return'<p class="lab">لا سند مقطّع لهذا الحديث.</p>';
-  const col=ch=>ch.map((nd,i)=>kNode(nd)+(i<ch.length-1?lkHTML(nd,ch[i+1]):'')).join('');
-  return cs.length===1?'<div class="chain">'+col(cs[0])+'</div>':'<div class="br">'+cs.map((c,i)=>'<div><div class="lab">الطريق '+(i+1)+'</div>'+col(c)+'</div>').join('')+'</div>'}}
+ kChainHTML=function(cs){/*brmg1*/if(!cs||!cs.length)return'<p class="lab">لا سند مقطّع لهذا الحديث.</p>';
+  const K=nd=>kRes(nd)?'p'+nd[2]:'r'+nd[0]+'|'+nd[1]+'|'+JSON.stringify(nd[2]);
+  const lk=(a,b)=>a&&b?lkHTML(a,b):'';const L=t=>'<div class="lab" style="text-align:center">'+t+'</div>';
+  const nl=n=>'الطريق '+n.join('، ');
+  const seq=(ch,prev,next)=>{if(!ch.length)return prev&&next?L('بلا واسطة')+lk(prev,next):L('ينتهي الطريق هنا');let o='',l=prev;ch.forEach(nd=>{o+=lk(l,nd)+kNode(nd);l=nd});return o+lk(l,next)};
+  const cols=(G,prev,next,f)=>'<div class="br mg">'+G.map(g=>'<div><div class="lab">'+nl(g.ix)+'</div>'+f(g,prev,next)+'</div>').join('')+'</div>';
+  const anc=cs=>{const ks=cs.map(c=>c.map(K)),cnt=k=>ks.every(a=>a.filter(x=>x===k).length===1);
+   const C=ks[0].map((k,j)=>({k,j})).filter(x=>cnt(x.k)).map(x=>({k:x.k,j:x.j,p:ks.map(a=>a.indexOf(x.k))}));
+   const d=C.map(()=>1),pr=C.map(()=>-1);for(let i=0;i<C.length;i++)for(let j=0;j<i;j++)if(C[j].p.every((v,t)=>v<C[i].p[t])&&d[j]+1>d[i]){d[i]=d[j]+1;pr[i]=j}
+   let bi=-1;d.forEach((v,i)=>{if(bi<0||v>d[bi])bi=i});const r=[];for(let i=bi;i>=0;i=pr[i])r.unshift(C[i]);return r};
+  const mid=(segs,ix,prev,next)=>{if(segs.every(m=>!m.length))return lk(prev,next);
+   const G=[];segs.forEach((m,i)=>{const k=m.length?K(m[0]):'';let g=G.find(g=>g.k===k);if(!g)G.push(g={k,c:[],ix:[]});g.c.push(m);g.ix.push(ix[i])});
+   if(G.length===1)return R(G[0].c,G[0].ix,prev,next);
+   return cols(G,prev,next,(g,p,n)=>R(g.c,g.ix,p,n))};
+  const R=(cs,ix,prev,next)=>{if(cs.length===1)return seq(cs[0],prev,next);
+   const A=anc(cs);
+   if(!A.length)return cols(cs.map((c,i)=>({c:[c],ix:[ix[i]]})),prev,next,(g,p,n)=>seq(g.c[0],p,n));
+   let o='',l=prev,pos=cs.map(()=>0);
+   A.forEach(a=>{const nd=cs[0][a.j];o+=mid(cs.map((c,t)=>c.slice(pos[t],a.p[t])),ix,l,nd)+kNode(nd);l=nd;pos=a.p.map(v=>v+1)});
+   return o+mid(cs.map((c,t)=>c.slice(pos[t])),ix,l,next)};
+  return'<div class="chain">'+R(cs,cs.map((_,i)=>i+1),null,null)+'</div>'}}
 document.addEventListener('click',e=>{const t=e.target;
  const lk=t.closest('[data-lk]');if(lk){e.stopPropagation();const w=lk.closest('.lkw');const nx=w.nextElementSibling;if(nx&&nx.classList.contains('lkp')){nx.remove();return}w.insertAdjacentHTML('afterend',lkCard(lk.dataset.lk));return}
  const ld=t.closest('[data-lkd]');if(ld){e.stopPropagation();const U=itsDec(),p=ld.dataset.lkd,v=ld.dataset.v;const o=U[p]||{};if(v)o.d=v;else delete o.d;if(o.d||o.n)U[p]=o;else delete U[p];itsPut('its_v1',U);
@@ -1221,7 +1240,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='6f30d1c867';
+var APPV='9bee183aac';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
@@ -1436,7 +1455,7 @@ header.top #pwa-btn{align-self:center}
 </dialog>
 <script id="about-js">
 (function(){
-var ABOUT_APPV='9601def982';
+var ABOUT_APPV='9bee183aac';
 function q(s){return document.querySelector(s)}
 function open(){var v=q('#about-v');try{if(ABOUT_APPV)v.textContent='الإصدار: '+ABOUT_APPV}catch(e){}
  var d=q('#about-dlg');if(d&&!d.open){d.showModal();var s=d.querySelector('.ab-in');if(s)s.scrollTop=0}}
