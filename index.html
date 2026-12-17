@@ -126,7 +126,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 </style>
 <section data-v="sanad">
 <h2>تحليل السند</h2>
-<p class="lab">الصق سندًا من الكافي، أو اختر حديثًا من المكتبة.</p>
+<p class="lab">يعرض آخر حديث فتحتَ «رجال السند» له في المكتبة. أو الصق سندًا من الكافي أو التهذيب أو الاستبصار واضغط «حلّل السند» ليُطابَق بحديثه.</p>
 <textarea id="sin" aria-label="السند"></textarea>
 <div class="row" style="margin-top:8px"><button class="btn" id="go">حلّل السند</button><span class="lab" id="srcl"></span></div>
 <div id="out"></div>
@@ -1232,6 +1232,36 @@ window.QB=QB;window.qbRead=qbRead;
  Object.keys(bsHosts).forEach(id=>{const h=$(id);if(h)new MutationObserver(()=>bsPlace(id)).observe(h,{childList:true,attributes:true,attributeFilter:['hidden']})});
  window.BS=BS;}
 /* /BKSEARCH */
+/*sntab1*/{
+let snK=null;
+const snNorm=s=>(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A]/g,'');
+let SNIX=null;const snIx=()=>{if(SNIX)return SNIX;SNIX=[];KF.D.B.forEach((bk,bi)=>bk.b.forEach((bb,ji)=>bb[1].forEach((h,hi)=>{if(h.k)SNIX.push([snNorm(h.t.slice(0,h.k)),bi,ji,hi])})));return SNIX};
+const snGet=()=>{try{return JSON.parse(localStorage.getItem('sn_last_v1')||'null')}catch(e){return null}};
+const snSet=a=>{try{localStorage.setItem('sn_last_v1',JSON.stringify(a))}catch(e){}};
+const snIsn=(bi,ji,hi)=>{const h=KF.D.B[bi].b[ji][1][hi];return h.t.slice(0,h.k).trim()};
+function snShow(bi,ji,hi,note){const bk=KF.D.B[bi],h=bk.b[ji][1][hi];snSet([bi,ji,hi]);snK=[bi,ji,hi].join('_');curH=null;lastIsn='';
+ $('sin').value=snIsn(bi,ji,hi);$('srcl').textContent=kRef(bk,h);
+ $('out').innerHTML=(note?'<p class="lab">'+note+'</p>':'')+'<div class="snk">'+kHad(bi,ji,hi,true)+'</div>'}
+function snFind(txt){const p=snNorm(txt);if(p.length<8)return[];const I=snIx();
+ let r=I.filter(x=>x[0]===p);if(!r.length)r=I.filter(x=>x[0].length>=8&&(x[0].startsWith(p)||p.startsWith(x[0])));if(!r.length)r=I.filter(x=>x[0].includes(p));return r}
+function snGo(txt){kLoad().then(()=>{const r=snFind(txt);
+ if(r.length===1)return snShow(r[0][1],r[0][2],r[0][3],'طابق السندُ الملصوق هذا الحديث.');
+ if(r.length>1){lastIsn='';$('srcl').textContent='';$('out').innerHTML='<p class="lab">طابق السندُ '+r.length+' حديثًا'+(r.length>60?'، أعرض أول 60':'')+'. اختر واحدًا:</p>'+r.slice(0,60).map(x=>{const bk=KF.D.B[x[1]],h=bk.b[x[2]][1][x[3]];return'<button class="ent" data-sng="'+x[1]+'_'+x[2]+'_'+x[3]+'">'+esc(h.t.slice(0,h.k).slice(0,140))+'<small>'+esc(kRef(bk,h))+'</small></button>'}).join('');return}
+ curH=null;$('srcl').textContent='لم يطابق حديثًا في الكافي والتهذيب والاستبصار، فهذا تحليل بالقاعدة التجريبية الأولى.';analyze(txt)})}
+$('go').onclick=()=>snGo($('sin').value);
+document.addEventListener('click',e=>{const kd=e.target.closest('#bk-kafi [data-kd]');if(kd)snSet(kd.dataset.kd.split('_').map(Number))},true);
+$('out').addEventListener('click',e=>{const t=e.target;if(!t.closest('.snk')&&!t.closest('[data-sng]'))return;
+ const g=t.closest('[data-sng]');if(g){const [a,b,c]=g.dataset.sng.split('_').map(Number);return snShow(a,b,c)}
+ const kgx=t.closest('[data-kg]');if(kgx){const [a,b,c]=kgx.dataset.kg.split('_').map(Number);return kGo(a,b,c)}
+ const kp=t.closest('[data-kp]');if(kp)return kRawi(+kp.dataset.kp);
+ const kq=t.closest('[data-kq]');if(kq){location.hash='bahth';$('q').value=kq.dataset.kq;$('q').oninput();return}
+ const kd=t.closest('[data-kd]');if(kd){const box=kd.closest('article').querySelector('.kdet');if(box.hidden){const [a,b,c]=kd.dataset.kd.split('_').map(Number);box.innerHTML=kDetail(a,b,c);box.hidden=false}else box.hidden=true;return}
+ const rs=t.closest('[data-rs]');if(rs){const art=rs.closest('article');const [a,b,c]=art.id.slice(3).split('_').map(Number);try{localStorage.setItem(kKey(a,b,c),rs.dataset.rs)}catch(err){}art.querySelector('.kdet').innerHTML=kDetail(a,b,c);return}});
+function snRoute(){if(location.hash!=='#sanad')return;const L=snGet(),k=L?L.join('_'):'';if(snK!==null&&k===snK)return;snK=k;
+ kLoad().then(()=>{if(L&&KF.D.B[L[0]]&&KF.D.B[L[0]].b[L[1]]&&KF.D.B[L[0]].b[L[1]][1][L[2]])return snShow(L[0],L[1],L[2]);
+  const r=snFind(H[0].isn).filter(x=>!KF.D.B[x[1]].w);const r0=r.find(x=>{const h=KF.D.B[x[1]].b[x[2]][1][x[3]];return KF.D.B[x[1]].v==4&&h.p==184&&h.n==1})||r[0];if(r0)snShow(r0[1],r0[2],r0[3])})}
+addEventListener('hashchange',snRoute);setTimeout(snRoute,0);
+}
 addEventListener('hashchange',route);
 $('sin').value=H[0].isn;curH=1;analyze(H[0].isn);$('srcl').textContent=SRC+'، ح1';
 route();
@@ -1240,7 +1270,7 @@ route();
 <script>
 /* === تطبيق قابل للتثبيت: العمل دون إنترنت، التحديث، النسخ الاحتياطي === */
 (function(){
-var APPV='9bee183aac';
+var APPV='df722dc084';
 function $q(s){return document.querySelector(s)}
 // تسجيل عامل الخدمة
 if('serviceWorker' in navigator && location.protocol!=='file:'){
@@ -1455,7 +1485,7 @@ header.top #pwa-btn{align-self:center}
 </dialog>
 <script id="about-js">
 (function(){
-var ABOUT_APPV='9bee183aac';
+var ABOUT_APPV='df722dc084';
 function q(s){return document.querySelector(s)}
 function open(){var v=q('#about-v');try{if(ABOUT_APPV)v.textContent='الإصدار: '+ABOUT_APPV}catch(e){}
  var d=q('#about-dlg');if(d&&!d.open){d.showModal();var s=d.querySelector('.ab-in');if(s)s.scrollTop=0}}
